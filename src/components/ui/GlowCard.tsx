@@ -6,9 +6,7 @@ export default function GlowCard({
   className?: string;
 }) {
   return (
-    <div
-      className={`glow-card rounded-3xl border border-border bg-surface p-6 sm:p-7 ${className}`}
-    >
+    <div className={`glow-card border border-border bg-surface p-6 sm:p-7 ${className}`}>
       {children}
     </div>
   );

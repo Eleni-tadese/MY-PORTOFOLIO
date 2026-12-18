@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import Image from "next/image";
+import { Menu, Send, X } from "lucide-react";
 import { nav } from "@/lib/nav";
 
-const links = nav.slice(1);
+// The bar has its own Contact button, so the centre links stop before it.
+const links = nav.slice(1, -1);
 
-export default function Navbar({ brand }: { brand: string }) {
+export default function Navbar({ brand, photo }: { brand: string; photo?: string | null }) {
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const listRef = useRef<HTMLUListElement>(null);
-  const pillRef = useRef<HTMLSpanElement>(null);
   const firstMobileLink = useRef<HTMLAnchorElement>(null);
 
   // Track the section in view.
@@ -55,25 +55,6 @@ export default function Navbar({ brand }: { brand: string }) {
     };
   }, []);
 
-  // Slide the lime pill behind the active link.
-  useEffect(() => {
-    const move = () => {
-      const pill = pillRef.current;
-      const link = listRef.current?.querySelector<HTMLElement>(`[data-id="${active}"]`);
-      if (!pill) return;
-      if (!link) {
-        pill.style.opacity = "0";
-        return;
-      }
-      pill.style.opacity = "1";
-      pill.style.width = `${link.offsetWidth}px`;
-      pill.style.transform = `translateX(${link.offsetLeft}px)`;
-    };
-    move();
-    window.addEventListener("resize", move);
-    return () => window.removeEventListener("resize", move);
-  }, [active]);
-
   // Full-screen mobile menu: lock scroll, focus first link, close on Escape.
   useEffect(() => {
     if (!open) return;
@@ -91,24 +72,26 @@ export default function Navbar({ brand }: { brand: string }) {
   return (
     <header
       onFocus={() => setHidden(false)}
-      className={`fixed inset-x-0 top-4 z-50 flex justify-center px-4 transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed inset-x-0 top-4 z-50 flex justify-center px-4 transition-[translate] duration-500 ease-out-quint ${
         hidden && !open ? "-translate-y-[160%]" : ""
       }`}
     >
       <nav
         aria-label="Primary"
-        className="flex w-full max-w-fit items-center justify-between gap-4 rounded-full border border-border-strong bg-surface/80 py-1.5 pl-5 pr-1.5 shadow-[0_12px_40px_-16px_rgb(0_0_0/0.8)] backdrop-blur-xl max-lg:min-w-[min(100%,22rem)]"
+        className="flex h-16 w-full max-w-[900px] items-center justify-between gap-4 border border-border bg-bg/90 pl-4 pr-3 shadow-[0_12px_40px_-16px_rgb(0_0_0/0.8)] backdrop-blur-xl lg:pl-6"
       >
-        <a href="#home" aria-label={`${brand} — home`} className="display pr-2 text-xl font-semibold">
-          {brand}<span className="text-lime">.</span>
+        <a href="#home" aria-label={`${brand} — home`} className="group/logo flex shrink-0 items-center gap-2.5">
+          {photo && (
+            <span className="relative h-8 w-8 overflow-hidden ring-1 ring-border transition-shadow duration-200 group-hover/logo:ring-border-strong">
+              <Image src={photo} alt="" fill sizes="32px" className="object-cover object-top" />
+            </span>
+          )}
+          <span className="text-[15px] font-medium tracking-[-0.01em] transition-opacity duration-200 group-hover/logo:opacity-70">
+            {brand}
+          </span>
         </a>
 
-        <ul ref={listRef} className="relative hidden items-center lg:flex">
-          <span
-            ref={pillRef}
-            aria-hidden
-            className="absolute left-0 top-0 h-full rounded-full bg-lime opacity-0 transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-          />
+        <ul className="hidden items-center gap-1 lg:flex">
           {links.map((item) => {
             const id = item.href.slice(1);
             const current = active === id;
@@ -116,11 +99,10 @@ export default function Navbar({ brand }: { brand: string }) {
               <li key={item.href}>
                 <a
                   href={item.href}
-                  data-id={id}
                   data-active={current}
                   aria-current={current ? "location" : undefined}
-                  className={`nav-link block rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
-                    current ? "font-medium text-on-lime" : "text-muted hover:text-fg"
+                  className={`nav-link block px-3 py-1.5 text-sm font-medium transition-colors duration-300 ${
+                    current ? "text-fg" : "text-muted hover:text-fg"
                   }`}
                 >
                   {item.label}
@@ -130,16 +112,25 @@ export default function Navbar({ brand }: { brand: string }) {
           })}
         </ul>
 
-        <button
-          type="button"
-          aria-label="Open menu"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen(true)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-lime text-on-lime lg:hidden"
-        >
-          <Menu size={18} />
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <a
+            href="#contact"
+            className="btn btn-quiet hidden items-center gap-2 px-4 py-2.5 text-[15px] font-semibold leading-none sm:inline-flex"
+          >
+            <Send size={16} strokeWidth={1.5} aria-hidden />
+            Contact me
+          </a>
+          <button
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen(true)}
+            className="flex h-11 w-11 items-center justify-center border border-border text-fg transition-colors hover:border-border-strong lg:hidden"
+          >
+            <Menu size={18} />
+          </button>
+        </div>
       </nav>
 
       {open && (
@@ -151,14 +142,12 @@ export default function Navbar({ brand }: { brand: string }) {
           className="fixed inset-0 z-[70] flex flex-col bg-bg/95 px-6 pb-10 pt-6 backdrop-blur-xl lg:hidden"
         >
           <div className="flex items-center justify-between">
-            <span className="display text-xl font-semibold">
-              {brand}<span className="text-lime">.</span>
-            </span>
+            <span className="text-[15px] font-medium tracking-[-0.01em]">{brand}</span>
             <button
               type="button"
               aria-label="Close menu"
               onClick={() => setOpen(false)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong"
+              className="flex h-10 w-10 items-center justify-center border border-border-strong"
             >
               <X size={18} />
             </button>

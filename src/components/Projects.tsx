@@ -1,30 +1,28 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, LayoutGrid } from "lucide-react";
 import type { Project } from "@/content/types";
 import Reveal from "./ui/Reveal";
 import { Section, SectionHeading } from "./ui/Section";
-import ProjectCarousel from "./projects/ProjectCarousel";
+import ProjectWall from "./projects/ProjectWall";
 import { GithubIcon } from "./icons";
 
 export default function Projects({ projects, github }: { projects: Project[]; github: string }) {
   return (
-    <Section id="work" labelledBy="work-title" className="overflow-x-clip">
+    <Section id="work" labelledBy="work-title">
       <SectionHeading
         id="work-title"
         index="02"
         eyebrow="Selected Work"
-        title={
-          <>
-            Things I&apos;ve <em className="text-lime">built</em>
-          </>
-        }
-        intro="Drag, swipe or use the arrow keys — tap a project for details."
+        title="Things I’ve"
+        dim="built"
+        icon={LayoutGrid}
+        intro="Open a project for the details."
       />
 
-      <Reveal className="mt-10">
-        <ProjectCarousel projects={projects} />
-      </Reveal>
+      <div className="mt-10">
+        <ProjectWall projects={projects} />
+      </div>
 
-      <Reveal className="mx-auto mt-14 max-w-4xl">
+      <Reveal className="mt-14">
         <a
           href={`${github}?tab=repositories`}
           target="_blank"

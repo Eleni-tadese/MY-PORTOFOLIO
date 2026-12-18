@@ -11,7 +11,7 @@ A single scrolling page, plus a case-study page per project:
 
 - **Hero** — name, rotating role, short intro, and buttons for work, CV and contact.
 - **About** — what I do, services, education and certificates.
-- **Projects** — a 3D carousel of featured work with case studies.
+- **Projects** — a wall of framed screenshots; each opens its case study.
 - **Experience** — a scroll-linked timeline.
 - **Skills** — a tabbed explorer: Programming, Frontend, Backend, Databases, AI & Tools.
 - **Contact** — email, GitHub, LinkedIn, LeetCode and Codeforces.

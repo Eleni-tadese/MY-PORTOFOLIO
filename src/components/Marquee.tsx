@@ -15,11 +15,11 @@ function Row({
       {items.map((s) => (
         <li key={s} className="flex items-center gap-3 px-5 sm:gap-4 sm:px-7">
           {hasTechIcon(s) ? (
-            <TechIcon name={s} className="h-5 w-5 shrink-0 text-lime sm:h-7 sm:w-7" />
+            <TechIcon name={s} className="h-5 w-5 shrink-0 text-subtle sm:h-7 sm:w-7" />
           ) : (
-            <span className="text-base text-lime sm:text-xl">✦</span>
+            <span className="text-base text-subtle sm:text-xl">✦</span>
           )}
-          <span className={`display text-xl sm:text-3xl ${muted ? "text-subtle" : "text-fg"}`}>
+          <span className={`display text-xl sm:text-3xl ${muted ? "text-subtle" : "text-muted"}`}>
             {s}
           </span>
         </li>

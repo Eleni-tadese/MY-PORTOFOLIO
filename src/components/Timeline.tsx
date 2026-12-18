@@ -46,26 +46,26 @@ export default function Timeline({ items }: { items: Item[] }) {
   return (
     <ol ref={ref} className="relative ml-2 pl-10 sm:pl-14">
       <span aria-hidden className="absolute bottom-0 left-0 top-0 w-px bg-border" />
-      <span aria-hidden className="timeline-fill absolute bottom-0 left-0 top-0 w-px bg-lime" />
+      <span aria-hidden className="timeline-fill absolute bottom-0 left-0 top-0 w-px bg-fg/70" />
       {items.map((item) => (
         <li key={`${item.role}-${item.org}`} className="relative pb-12 last:pb-0">
           <span
             data-dot
             aria-hidden
-            className="timeline-dot absolute -left-[calc(2.5rem+6px)] top-2 h-3 w-3 rounded-full border-2 border-border-strong bg-bg sm:-left-[calc(3.5rem+6px)]"
+            className="timeline-dot absolute -left-[calc(2.5rem+5px)] top-2 h-2.5 w-2.5 border border-border-strong bg-bg sm:-left-[calc(3.5rem+5px)]"
           />
           <div className="grid gap-x-10 gap-y-2 md:grid-cols-[11rem_1fr]">
             <p className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-subtle">
               {periodLabel(item)}
               {isCurrent(item) && (
-                <span className="rounded-full border border-lime/40 px-2 py-0.5 text-[10px] text-lime">
+                <span className="border border-lime/40 px-2 py-0.5 text-[10px] text-lime">
                   Now
                 </span>
               )}
             </p>
             <div>
               <h3 className="display text-xl sm:text-2xl">{item.role}</h3>
-              <p className="mt-1 text-lime">
+              <p className="mt-1 text-fg">
                 {item.org}
                 <span className="text-subtle"> · {item.mode}</span>
               </p>

@@ -1,52 +1,49 @@
 import Image from "next/image";
 import { ArrowDownRight } from "lucide-react";
-import ParticleField from "./ParticleField";
 import Button from "./ui/Button";
 import RoleRotator from "./motion/RoleRotator";
 import type { Profile } from "@/content/types";
 
 const delay = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as React.CSSProperties;
 
+/** Words that rise in one after another on page load (CSS only). */
+function Words({ text, from, step, dimAfter }: { text: string; from: number; step: number; dimAfter?: number }) {
+  return text.split(" ").map((w, i) => (
+    <span key={i}>
+      <span
+        className={`rise inline-block ${dimAfter !== undefined && i >= dimAfter ? "text-muted" : ""}`}
+        style={{ "--rise-delay": `${from + i * step}ms`, "--rise-y": "0.4em" } as React.CSSProperties}
+      >
+        {w}
+      </span>{" "}
+    </span>
+  ));
+}
+
 export default function Hero({ profile }: { profile: Profile }) {
   return (
     <section
       id="home"
       aria-labelledby="hero-title"
-      className="relative flex min-h-[100svh] flex-col justify-center overflow-hidden px-5 pb-20 pt-32 sm:px-8"
+      className="relative flex min-h-[100svh] flex-col justify-center px-5 pb-20 pt-32 sm:px-8"
     >
-      <ParticleField />
-      <div
-        aria-hidden
-        className="absolute right-[10%] top-1/3 h-[480px] w-[480px] rounded-full bg-lime/10 blur-[140px]"
-      />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
-
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <p className="eyebrow rise flex items-center gap-3 text-muted" style={delay(0)}>
-            <span aria-hidden className="pulse-dot h-2 w-2 rounded-full bg-lime" />
+            <span aria-hidden className="pulse-dot h-2 w-2 bg-lime" />
             Hello, I&apos;m
           </p>
-          <h1
-            id="hero-title"
-            className="display rise mt-5 text-[clamp(2.25rem,7vw,4.5rem)] font-semibold"
-            style={delay(80)}
-          >
-            {profile.name}
+          <h1 id="hero-title" className="display mt-5 text-[clamp(2.25rem,7vw,4.5rem)]">
+            {/* First name white, the rest grey. */}
+            <Words text={profile.name} from={80} step={60} dimAfter={1} />
           </h1>
-          <p
-            className="display rise mt-2 text-xl text-lime sm:text-2xl"
-            style={delay(160)}
-          >
+          <p className="display rise mt-3 text-xl text-muted sm:text-2xl" style={delay(220)}>
             <RoleRotator roles={profile.roles} />
           </p>
-          <p
-            className="rise mt-8 max-w-lg text-base leading-relaxed text-muted"
-            style={delay(240)}
-          >
-            {profile.intro}
+          <p className="mt-8 max-w-lg text-base font-medium leading-relaxed text-muted">
+            <Words text={profile.intro} from={300} step={22} />
           </p>
-          <div className="rise mt-10 flex flex-wrap gap-3" style={delay(320)}>
+          <div className="rise mt-10 flex flex-wrap gap-3" style={delay(520)}>
             <Button href="#work">
               View My Work <ArrowDownRight size={16} aria-hidden />
             </Button>
@@ -63,8 +60,8 @@ export default function Hero({ profile }: { profile: Profile }) {
 
         {profile.photo && (
           <div className="rise lg:col-span-5 lg:justify-self-end" style={delay(200)}>
-            <figure className="glow-card relative mx-auto w-[300px] max-w-full rounded-[2rem] border border-border-strong bg-surface p-2.5 sm:w-[360px]">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem]">
+            <figure className="frame relative mx-auto w-[300px] max-w-full bg-surface p-4 sm:w-[360px] sm:p-5">
+              <div className="relative aspect-[4/5] overflow-hidden">
                 <Image
                   src={profile.photo}
                   alt={`Portrait of ${profile.name}`}

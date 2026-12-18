@@ -45,7 +45,7 @@ export default function CaseStudyDialog({
       onClose={onClose}
       onClick={(e) => e.target === ref.current && ref.current?.close()}
       aria-labelledby="case-title"
-      className="m-auto max-h-[92vh] w-[min(94vw,1040px)] overflow-y-auto rounded-3xl border border-border-strong bg-surface p-0 text-fg shadow-2xl"
+      className="m-auto max-h-[92vh] w-[min(94vw,1040px)] overflow-y-auto border border-border-strong bg-surface p-0 text-fg shadow-2xl"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-surface/90 px-6 py-4 backdrop-blur-md">
         <p className="eyebrow text-[10px] text-lime">{project.tag}</p>
@@ -53,7 +53,7 @@ export default function CaseStudyDialog({
           type="button"
           onClick={() => ref.current?.close()}
           aria-label="Close case study"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border-strong hover:border-lime hover:text-lime"
+          className="flex h-9 w-9 items-center justify-center border border-border-strong hover:border-lime hover:text-lime"
         >
           <X size={16} />
         </button>
@@ -68,7 +68,7 @@ export default function CaseStudyDialog({
         {project.caseStudy && (
           <Link
             href={`/projects/${project.slug}`}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 text-sm font-medium text-on-lime transition-colors hover:bg-lime-soft"
+            className="btn btn-solid mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
           >
             Read the full case study <ArrowUpRight size={15} aria-hidden />
           </Link>
@@ -83,7 +83,7 @@ export default function CaseStudyDialog({
               playsInline
               preload="metadata"
               poster={project.video.poster ?? undefined}
-              className="mt-4 w-full rounded-2xl border border-border-strong bg-bg"
+              className="mt-4 w-full border border-border-strong bg-bg"
             >
               <source src={project.video.src} />
             </video>
@@ -112,7 +112,7 @@ export default function CaseStudyDialog({
                   type="button"
                   onClick={() => step(-1)}
                   aria-label="Previous screenshot"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong hover:border-lime hover:text-lime"
+                  className="flex h-10 w-10 items-center justify-center border border-border-strong hover:border-lime hover:text-lime"
                 >
                   <ChevronLeft size={18} />
                 </button>
@@ -120,7 +120,7 @@ export default function CaseStudyDialog({
                   type="button"
                   onClick={() => step(1)}
                   aria-label="Next screenshot"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-border-strong hover:border-lime hover:text-lime"
+                  className="flex h-10 w-10 items-center justify-center border border-border-strong hover:border-lime hover:text-lime"
                 >
                   <ChevronRight size={18} />
                 </button>
@@ -162,7 +162,7 @@ export default function CaseStudyDialog({
               <ProjectLinks live={project.live} code={project.code} label={project.title} />
             </div>
             {project.demo && (
-              <div className="mt-8 rounded-2xl border border-lime/30 bg-bg p-5">
+              <div className="mt-8 border border-lime/30 bg-bg p-5">
                 <h4 className="eyebrow text-[10px] text-lime">Demo account</h4>
                 <dl className="mt-3 space-y-2 text-sm">
                   <div>

@@ -1,4 +1,4 @@
-import { Trophy } from "lucide-react";
+import { Layers, Trophy } from "lucide-react";
 import type { Project, SkillGroup, Socials } from "@/content/types";
 import Button from "./ui/Button";
 import GlowCard from "./ui/GlowCard";
@@ -23,11 +23,9 @@ export default function Skills({
         id="skills-title"
         index="04"
         eyebrow="Skills & Expertise"
-        title={
-          <>
-            The <em className="text-lime">toolkit</em>
-          </>
-        }
+        title="The"
+        dim="toolkit"
+        icon={Layers}
       />
 
       <Reveal className="mt-10">
@@ -37,7 +35,7 @@ export default function Skills({
       <Reveal className="mt-6">
         <GlowCard className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="flex gap-4">
-            <Trophy className="mt-1 shrink-0 text-lime" size={22} aria-hidden />
+            <Trophy className="mt-1 shrink-0 text-muted" size={22} aria-hidden />
             <div>
               <h3 className="text-base font-medium">Problem Solving</h3>
               <p className="mt-1 max-w-xl text-sm text-muted">{a2sv}</p>

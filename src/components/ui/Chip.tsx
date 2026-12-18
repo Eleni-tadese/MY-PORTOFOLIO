@@ -7,8 +7,8 @@ export default function Chip({
 }) {
   return (
     <span
-      className={`inline-block rounded-full px-3 py-1 text-xs text-muted ${
-        tone === "solid" ? "bg-surface-2" : "border border-border"
+      className={`inline-block px-3 py-1 text-xs text-muted ${
+        tone === "solid" ? "border border-border bg-surface-2" : "border border-border"
       }`}
     >
       {children}

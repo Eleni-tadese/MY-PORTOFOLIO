@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const display = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const display = Outfit({
+  variable: "--font-outfit",
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["400", "500"],
   display: "swap",
 });
 
-const body = Inter({
-  variable: "--font-inter",
+const body = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
   display: "swap",
 });
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f0f0f",
+  themeColor: "#080808",
   colorScheme: "dark",
 };
 
@@ -36,7 +36,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-bg font-sans text-fg antialiased">
         <a
           href="#main"
-          className="fixed left-4 top-4 z-[100] -translate-y-20 rounded-full bg-lime px-4 py-2 text-sm font-medium text-on-lime transition-transform focus:translate-y-0"
+          className="fixed left-4 top-4 z-[100] -translate-y-20 bg-fg px-4 py-2 text-sm font-semibold text-on-lime transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>

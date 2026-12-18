@@ -22,7 +22,7 @@ export default function ProjectLinks({
           target="_blank"
           rel="noreferrer"
           aria-label={`${label} — live demo (opens in new tab)`}
-          className={`inline-flex items-center gap-2 font-medium text-lime underline-offset-4 hover:underline ${primary}`}
+          className={`inline-flex items-center gap-2 font-medium text-fg underline-offset-4 transition-colors hover:text-lime hover:underline ${primary}`}
         >
           <ExternalLink size={15} aria-hidden /> Live Demo
         </a>
@@ -33,7 +33,7 @@ export default function ProjectLinks({
           target="_blank"
           rel="noreferrer"
           aria-label={`${label} — source code (opens in new tab)`}
-          className={`inline-flex items-center gap-2 text-muted underline-offset-4 hover:text-fg hover:underline ${primary}`}
+          className={`inline-flex items-center gap-2 text-muted underline-offset-4 transition-colors hover:text-lime hover:underline ${primary}`}
         >
           <GithubIcon size={15} /> Code
         </a>

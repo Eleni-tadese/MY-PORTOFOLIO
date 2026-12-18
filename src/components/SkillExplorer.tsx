@@ -135,14 +135,15 @@ export default function SkillExplorer({
               aria-controls="skill-panel"
               tabIndex={selected ? 0 : -1}
               onClick={() => choose(i)}
-              className={`group relative flex shrink-0 items-center justify-between gap-6 overflow-hidden rounded-2xl border px-5 py-4 text-left transition-colors ${
+              className={`group relative flex shrink-0 items-center justify-between gap-6 overflow-hidden border px-5 py-4 text-left transition-colors ${
                 selected
-                  ? "border-lime bg-lime text-on-lime"
+                  ? "border-border-strong bg-surface text-fg"
                   : "border-border text-muted hover:border-border-strong hover:text-fg"
               }`}
             >
+              {selected && <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-lime" />}
               <span className="display text-base sm:text-lg">{g.title}</span>
-              <span className={`text-xs tabular-nums ${selected ? "" : "text-subtle"}`}>
+              <span className={`text-xs tabular-nums ${selected ? "text-lime" : "text-subtle"}`}>
                 {String(g.items.length).padStart(2, "0")}
               </span>
               {selected && !stopped && (
@@ -150,7 +151,7 @@ export default function SkillExplorer({
                 <span
                   key={`${active}-${running}`}
                   aria-hidden
-                  className={`absolute inset-x-0 bottom-0 h-0.5 bg-on-lime/40 ${running ? "cf-progress" : "scale-x-0"}`}
+                  className={`absolute inset-x-0 bottom-0 h-px bg-fg/50 ${running ? "cf-progress" : "scale-x-0"}`}
                   style={{ "--cf-duration": `${AUTOPLAY_MS}ms` } as React.CSSProperties}
                 />
               )}
@@ -166,11 +167,11 @@ export default function SkillExplorer({
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (swipeX.current = null)}
-        className="overflow-hidden transition-[height] duration-500 ease-out-expo lg:col-span-8 [touch-action:pan-y]"
+        className="overflow-hidden transition-[height] duration-500 ease-out-quint lg:col-span-8 [touch-action:pan-y]"
         style={{ height }}
       >
         <div
-          className="flex items-start transition-transform duration-700 ease-out-expo"
+          className="flex items-start transition-transform duration-700 ease-out-quint"
           style={{ transform: `translateX(-${active * 100}%)` }}
         >
           {skillGroups.map((g, gi) => {
@@ -191,7 +192,7 @@ export default function SkillExplorer({
                   return (
                     <li
                       key={skill}
-                      className={`glow-card rounded-2xl border border-border bg-surface p-5 ${current ? "slide-in" : ""}`}
+                      className={`glow-card border border-border bg-surface p-5 ${current ? "slide-in" : ""}`}
                       style={{ animationDelay: `${120 + i * 60}ms` }}
                     >
                       <p className="text-base font-medium">{skill}</p>

@@ -14,11 +14,11 @@ export default function ProjectVisual({
   priority?: boolean;
 }) {
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border-strong bg-surface-2">
+    <div className="flex h-full flex-col overflow-hidden border border-border-strong bg-surface-2">
       <div aria-hidden className="flex h-8 shrink-0 items-center gap-1.5 border-b border-border px-4">
-        <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-        <span className="h-2.5 w-2.5 rounded-full bg-border-strong" />
-        <span className="h-2.5 w-2.5 rounded-full bg-lime/70" />
+        <span className="h-2.5 w-2.5 bg-border-strong" />
+        <span className="h-2.5 w-2.5 bg-border-strong" />
+        <span className="h-2.5 w-2.5 bg-border-strong" />
         <span className="ml-3 truncate text-[10px] text-subtle">
           {project.live?.replace(/^https?:\/\//, "").replace(/\/.*$/, "") ??
             project.slug}
@@ -39,13 +39,13 @@ export default function ProjectVisual({
           <div
             role="img"
             aria-label={`${project.title} — ${project.subtitle}`}
-            className="flex h-full flex-col justify-between p-6 sm:p-10 [background-image:linear-gradient(var(--color-border)_1px,transparent_1px),linear-gradient(90deg,var(--color-border)_1px,transparent_1px)] [background-size:36px_36px]"
+            className="flex h-full flex-col justify-between p-6 sm:p-10 texture-poster"
           >
             <span className="eyebrow text-[10px] text-subtle">{project.subtitle}</span>
-            <span className="display text-3xl text-lime sm:text-5xl">{project.title}</span>
+            <span className="display text-3xl text-fg sm:text-5xl">{project.title}</span>
             <span className="flex flex-wrap gap-2">
               {project.stack.slice(0, 4).map((s) => (
-                <span key={s} className="rounded-full border border-border-strong bg-bg/60 px-3 py-1 text-xs text-muted">
+                <span key={s} className="border border-border-strong bg-bg/60 px-3 py-1 text-xs text-muted">
                   {s}
                 </span>
               ))}

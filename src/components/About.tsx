@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { ArrowUpRight, Award, GraduationCap, Sparkles, Wrench } from "lucide-react";
+import { ArrowUpRight, Award, GraduationCap, Sparkles, UserRound, Wrench } from "lucide-react";
 import type { Certificate, Education, Profile } from "@/content/types";
 import GlowCard from "./ui/GlowCard";
 import Reveal from "./ui/Reveal";
@@ -26,30 +26,24 @@ export default function About({
         id="about-title"
         index="01"
         eyebrow="About Me"
-        title={
-          <>
-            Engineer, builder, <em className="text-lime">evaluator</em>
-          </>
-        }
+        title="Engineer, builder,"
+        dim="evaluator"
+        icon={UserRound}
       />
 
       <div className="mt-10 grid gap-4 lg:grid-cols-12">
         {/* Statement */}
         <Reveal className="lg:col-span-7">
-          <GlowCard className="relative flex h-full flex-col justify-center gap-5 overflow-hidden sm:p-10">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -bottom-32 -left-24 h-72 w-72 rounded-full bg-lime/10 blur-[100px]"
-            />
-            <p className="eyebrow flex items-center gap-2 text-[10px] text-subtle">
-              <Sparkles size={14} className="text-lime" aria-hidden />
+          <GlowCard className="flex h-full flex-col justify-center gap-5 sm:p-10">
+            <p className="eyebrow flex items-center gap-2 text-subtle">
+              <Sparkles size={14} className="text-muted" aria-hidden />
               Profile
             </p>
-            <p className="display relative text-xl leading-snug sm:text-2xl">
+            <p className="display text-xl leading-snug text-muted sm:text-2xl">
               Software Engineer working across{" "}
               {focus.map((f, i) => (
                 <Fragment key={f}>
-                  <em className="text-lime">{f}</em>
+                  <em className="text-fg">{f}</em>
                   {i < focus.length - 2 ? ", " : i === focus.length - 2 ? ", and " : "."}
                 </Fragment>
               ))}
@@ -59,16 +53,16 @@ export default function About({
 
         {/* Services */}
         <Reveal delay={100} className="lg:col-span-5">
-          <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-surface">
-            <p className="eyebrow flex items-center gap-2 p-6 pb-2 text-[10px] text-subtle sm:px-8 sm:pt-8">
-              <Wrench size={14} className="text-lime" aria-hidden />
+          <div className="flex h-full flex-col border border-border bg-surface">
+            <p className="eyebrow flex items-center gap-2 p-6 pb-2 text-subtle sm:px-8 sm:pt-8">
+              <Wrench size={14} className="text-muted" aria-hidden />
               What I can help with
             </p>
             <ul className="flex flex-1 flex-col justify-center">
               {profile.services.map((s, i) => (
                 <li
                   key={s}
-                  className="flex items-center gap-4 border-b border-border px-6 py-4 last:border-0 sm:px-8"
+                  className="flex items-baseline gap-4 border-b border-border px-6 py-4 last:border-0 sm:px-8"
                 >
                   <span className="text-xs tabular-nums text-lime">
                     {String(i + 1).padStart(2, "0")}
@@ -82,11 +76,11 @@ export default function About({
 
         {/* Credentials strip */}
         <Reveal className="lg:col-span-12">
-          <ul className="grid divide-y divide-border rounded-3xl border border-border bg-surface md:grid-cols-3 md:divide-x md:divide-y-0">
+          <ul className="grid divide-y divide-border border border-border bg-surface md:grid-cols-3 md:divide-x md:divide-y-0">
             {credentials.map(({ icon: Icon, title, by, url }) => (
               <li key={title} className="flex items-start gap-4 p-6">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-strong text-lime">
-                  <Icon size={18} aria-hidden />
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center border border-border text-muted">
+                  <Icon size={18} strokeWidth={1.5} aria-hidden />
                 </span>
                 <span>
                   {url ? (
@@ -94,13 +88,13 @@ export default function About({
                       href={url}
                       target="_blank"
                       rel="noreferrer"
-                      className="group inline-flex items-start gap-1 font-medium transition-colors hover:text-lime"
+                      className="group inline-flex items-start gap-1 font-semibold transition-colors hover:text-lime"
                     >
                       {title}
                       <ArrowUpRight size={15} aria-hidden className="mt-1 shrink-0 text-subtle group-hover:text-lime" />
                     </a>
                   ) : (
-                    <span className="block font-medium">{title}</span>
+                    <span className="block font-semibold">{title}</span>
                   )}
                   <span className="mt-0.5 block text-sm text-subtle">{by}</span>
                 </span>

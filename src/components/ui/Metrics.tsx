@@ -10,7 +10,7 @@ export default function Metrics({
   return (
     <ul
       aria-label="Key outcomes"
-      className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-lime ${className}`}
+      className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-fg ${className}`}
     >
       {items.map((m, i) => (
         <li key={m} className="flex items-center gap-3">

@@ -2,18 +2,19 @@
 
 /* ------------------------------------------------------------------
    Design tokens — the only place colors and fonts are defined.
-   Palette: lime #E3FF59 on near-black #0F0F0F, plus tints/shades.
+   Palette: white on near-black with greys. Lime #E3FF59 is the single
+   accent and appears only on hover, focus and small labels.
    ------------------------------------------------------------------ */
 @theme {
-  --color-bg: #0f0f0f;
-  --color-surface: #161614;
-  --color-surface-2: #1d1d1a;
-  --color-border: #2b2b27;
-  --color-border-strong: #3d3d36;
+  --color-bg: #080808;
+  --color-surface: #0f0f0f;
+  --color-surface-2: #161616;
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-border-strong: rgb(255 255 255 / 0.18);
 
-  --color-fg: #f4f5ec;
-  --color-muted: #adafa2;
-  --color-subtle: #868879;
+  --color-fg: #ffffff;
+  --color-muted: #a3a3a3;
+  --color-subtle: #808080;
 
   --color-lime: #e3ff59;
   --color-lime-soft: #f0ffa3;
@@ -22,10 +23,11 @@
   /* Admin-only feedback colour (never used on the public site). */
   --color-danger: #ff8f80;
 
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The one easing curve used for every transition on the public site. */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -52,25 +54,64 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-lime);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
 /* ---- Typography ---- */
+/* Headings are large and light: normal weight, tight tracking. */
 .display {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
 }
-/* Accent words are lime only — no italics, so the page reads as one face. */
+/* Emphasis is tone, not style: no italics anywhere. */
 .display em {
   font-style: normal;
 }
 .eyebrow {
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* ---- Page texture: blueprint grid behind the top, grain over everything ---- */
+.texture-grid,
+.texture-grid-major,
+.texture-ticks {
+  -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.95) 0, rgb(0 0 0 / 0.5) 600px, transparent 1400px);
+  mask-image: linear-gradient(rgb(0 0 0 / 0.95) 0, rgb(0 0 0 / 0.5) 600px, transparent 1400px);
+}
+.texture-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.texture-grid-major {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 256px 256px;
+}
+/* Small corner marks where the major lines cross. */
+.texture-ticks {
+  opacity: 0.6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cpath d='M0 0v6M0 0h6M250 0h6M256 0v6M0 250v6M0 256h6M256 250v6M250 256h6' fill='none' stroke='%23999' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+/* The same fine grid, unmasked, for title cards and panels. */
+.texture-poster {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.texture-grain {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
 /* ---- Wavy underline (nav hover / active) ---- */
@@ -81,9 +122,9 @@ body {
 .nav-link::after {
   content: "";
   position: absolute;
-  left: 1rem;
-  bottom: 1px;
-  width: calc(100% - 2rem);
+  left: 0.75rem;
+  bottom: -2px;
+  width: calc(100% - 1.5rem);
   height: 6px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='6' viewBox='0 0 20 6'%3E%3Cpath d='M0 3 Q 5 0 10 3 T 20 3' fill='none' stroke='%23E3FF59' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
@@ -104,57 +145,52 @@ body {
   }
 }
 
-/* ---- Cards: gradient border glow + cursor spotlight ---- */
-@property --angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
+/* ---- Cards: hairline that firms up on hover + faint cursor spotlight ---- */
 .glow-card {
   position: relative;
-  isolation: isolate;
   background-image: radial-gradient(
-    480px circle at var(--mx, 50%) var(--my, -300%),
-    rgb(227 255 89 / 0.08),
+    420px circle at var(--mx, 50%) var(--my, -300%),
+    rgb(255 255 255 / 0.045),
     transparent 45%
   );
-  transition: box-shadow 0.4s ease;
-}
-.glow-card::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(
-    from var(--angle),
-    transparent 0%,
-    var(--color-lime) 14%,
-    transparent 32%,
-    transparent 60%,
-    var(--color-lime-deep) 74%,
-    transparent 90%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  pointer-events: none;
-  animation: spin-angle 4s linear infinite;
+  transition: border-color 0.3s var(--ease-out-quint);
 }
 .glow-card:hover,
 .glow-card:focus-within {
-  box-shadow: 0 24px 60px -32px rgb(227 255 89 / 0.35);
+  border-color: var(--color-border-strong);
 }
-.glow-card:hover::before,
-.glow-card:focus-within::before {
-  opacity: 1;
+
+/* ---- Buttons: lift 2px on hover ---- */
+.btn {
+  transition: transform 0.3s var(--ease-out-quint), filter 0.3s var(--ease-out-quint),
+    box-shadow 0.3s var(--ease-out-quint), color 0.3s var(--ease-out-quint);
 }
-@keyframes spin-angle {
-  to {
-    --angle: 360deg;
-  }
+.btn:hover {
+  transform: translateY(-2px);
+}
+.btn:active {
+  transform: translateY(0);
+}
+.btn-solid {
+  color: var(--color-on-lime);
+  background: linear-gradient(180deg, #ffffff 0%, #808080 140%);
+}
+.btn-solid:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 12px 32px -12px rgb(255 255 255 / 0.4);
+}
+.btn-quiet {
+  color: var(--color-fg);
+  background: linear-gradient(180deg, #2a2a2a -80%, var(--color-bg) 100%);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+.btn-quiet:hover {
+  box-shadow: inset 0 0 0 1px var(--color-border-strong), 0 12px 32px -16px rgb(0 0 0 / 0.9);
+}
+
+/* ---- Framed screenshots ---- */
+.frame {
+  box-shadow: inset 0 0 0 1px var(--color-border), 0 30px 60px -32px rgb(0 0 0 / 0.95);
 }
 
 /* ---- Scroll reveal (only hidden when JS can reveal it) ---- */
@@ -165,19 +201,32 @@ body {
   }
 }
 .reveal {
-  transition: opacity 0.8s var(--ease-out-expo) var(--reveal-delay, 0ms),
-    transform 0.8s var(--ease-out-expo) var(--reveal-delay, 0ms);
+  transition: opacity 0.8s var(--ease-out-quint) var(--reveal-delay, 0ms),
+    transform 0.8s var(--ease-out-quint) var(--reveal-delay, 0ms);
+}
+
+/* Heading words rise one after another once their block is revealed. */
+.word {
+  display: inline-block;
+  transition: opacity 0.7s var(--ease-out-quint), transform 0.7s var(--ease-out-quint);
+  transition-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * 50ms);
+}
+@media (scripting: enabled) {
+  .reveal:not([data-in]) .word {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
 }
 
 /* ---- Entrance ---- */
 .rise {
-  animation: rise 0.9s var(--ease-out-expo) both;
+  animation: rise 0.9s var(--ease-out-quint) both;
   animation-delay: var(--rise-delay, 0ms);
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(var(--rise-y, 24px));
   }
 }
 
@@ -190,7 +239,7 @@ body {
 }
 .rotator > span {
   grid-area: 1 / 1;
-  transition: transform 0.8s var(--ease-out-expo), opacity 0.5s ease;
+  transition: transform 0.8s var(--ease-out-quint), opacity 0.5s ease;
 }
 .rotator > [data-state="before"] {
   transform: translateY(-110%);
@@ -216,39 +265,7 @@ body {
   }
 }
 
-/* ---- Coverflow carousel ---- */
-.cf-stage {
-  display: grid;
-  justify-items: center;
-  perspective: 1800px;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.cf-slide {
-  --spread: 88%;
-  grid-area: 1 / 1;
-  transform: translateX(calc(var(--d) * var(--spread)))
-    translateZ(calc(var(--ad) * -180px)) rotateY(calc(var(--dc) * -26deg))
-    scale(calc(1 - var(--ad) * 0.06));
-  transition: transform 0.55s var(--ease-out-expo), opacity 0.4s ease;
-  will-change: transform;
-}
-@media (min-width: 768px) {
-  .cf-slide {
-    --spread: 66%;
-  }
-}
-.cf-stage[data-dragging] .cf-slide {
-  transition: none;
-}
-.cf-shade {
-  opacity: calc(min(var(--ad), 1) * 0.65);
-  transition: opacity 0.4s ease;
-}
-.cf-stage[data-dragging] .cf-shade {
-  transition: none;
-}
+/* ---- Autoplay progress line (skill tabs) ---- */
 .cf-progress {
   transform-origin: left;
   animation: cf-progress var(--cf-duration) linear forwards;
@@ -261,18 +278,9 @@ body {
     transform: scaleX(1);
   }
 }
-.fade-swap {
-  animation: fade-swap 0.6s var(--ease-out-expo) both;
-}
-@keyframes fade-swap {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
 /* Skill cards entering from the right as their category slides in. */
 .slide-in {
-  animation: slide-in 0.7s var(--ease-out-expo) both;
+  animation: slide-in 0.7s var(--ease-out-quint) both;
 }
 @keyframes slide-in {
   from {
@@ -283,11 +291,11 @@ body {
 
 /* ---- Dialogs ---- */
 dialog::backdrop {
-  background: rgb(15 15 15 / 0.75);
+  background: rgb(8 8 8 / 0.8);
   backdrop-filter: blur(8px);
 }
 dialog[open] {
-  animation: dialog-in 0.45s var(--ease-out-expo);
+  animation: dialog-in 0.45s var(--ease-out-quint);
 }
 @keyframes dialog-in {
   from {
@@ -308,7 +316,7 @@ dialog[open] {
 .timeline-dot[data-on] {
   background: var(--color-lime);
   border-color: var(--color-lime);
-  box-shadow: 0 0 0 6px rgb(227 255 89 / 0.15);
+  box-shadow: 0 0 0 4px rgb(227 255 89 / 0.12);
 }
 
 .pulse-dot {
@@ -342,14 +350,16 @@ dialog[open] {
     animation-duration: 90s !important;
     animation-iteration-count: infinite !important;
   }
-  .reveal:not([data-in]) {
+  .reveal:not([data-in]),
+  .reveal:not([data-in]) .word {
     opacity: 1 !important;
     transform: none !important;
   }
 }
 
 /* ---- Admin live preview: show content immediately, no scroll reveals ---- */
-.admin-preview .reveal {
+.admin-preview .reveal,
+.admin-preview .reveal .word {
   opacity: 1 !important;
   transform: none !important;
 }

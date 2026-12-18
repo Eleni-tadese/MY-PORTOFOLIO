@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 
 /**
  * Page-wide effects with a single listener each:
- *  - lime scroll-progress bar at the top of the viewport
+ *  - thin scroll-progress line at the top of the viewport
+ *  - film grain over the whole page
  *  - cursor spotlight on any `.glow-card` (sets --mx / --my)
  */
 export default function Effects() {
@@ -42,10 +43,13 @@ export default function Effects() {
   }, []);
 
   return (
-    <div
-      ref={barRef}
-      aria-hidden
-      className="fixed inset-x-0 top-0 z-[60] h-0.5 origin-left scale-x-0 bg-lime"
-    />
+    <>
+      <div
+        ref={barRef}
+        aria-hidden
+        className="fixed inset-x-0 top-0 z-[60] h-px origin-left scale-x-0 bg-lime"
+      />
+      <div aria-hidden className="texture-grain pointer-events-none fixed inset-0 z-[55]" />
+    </>
   );
 }

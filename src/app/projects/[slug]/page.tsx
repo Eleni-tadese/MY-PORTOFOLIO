@@ -43,9 +43,9 @@ function Block({
 }) {
   return (
     <Reveal as="section" className="grid gap-4 border-t border-border py-10 md:grid-cols-12 md:gap-10">
-      <h2 className="eyebrow flex items-center gap-3 text-lime md:col-span-4">
-        <span className="tabular-nums text-subtle">{index}</span>
-        <span aria-hidden className="h-px w-6 bg-lime" />
+      <h2 className="eyebrow flex items-center gap-3 text-muted md:col-span-4">
+        <span className="tabular-nums text-lime">{index}</span>
+        <span aria-hidden className="h-px w-6 bg-border-strong" />
         {title}
       </h2>
       <div className="text-base leading-relaxed text-muted md:col-span-8">{children}</div>
@@ -86,16 +86,17 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
 
   return (
     <main id="main" className="px-5 pb-20 sm:px-8">
+      <div aria-hidden className="texture-grain pointer-events-none fixed inset-0 z-[55]" />
       <div className="mx-auto max-w-6xl">
         {/* Top bar */}
         <nav aria-label="Case study" className="flex items-center justify-between py-6">
           <Link
             href="/#work"
-            className="inline-flex items-center gap-2 rounded-full border border-border-strong px-4 py-2 text-sm text-muted transition-colors hover:border-lime hover:text-lime"
+            className="inline-flex items-center gap-2 border border-border-strong px-4 py-2 text-sm text-muted transition-colors hover:border-lime hover:text-lime"
           >
             <ArrowLeft size={16} aria-hidden /> Back to work
           </Link>
-          <Link href="/" className="display text-xl font-semibold">
+          <Link href="/" className="display text-xl font-medium">
             {profile.name.split(" ")[0]}<span className="text-lime">.</span>
           </Link>
         </nav>
@@ -103,7 +104,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
         {/* Header */}
         <header className="pt-10 md:pt-16">
           <p className="eyebrow rise text-lime">{project.tag}</p>
-          <h1 className="display rise mt-5 text-[clamp(2.25rem,6vw,4.5rem)] font-semibold">{project.title}</h1>
+          <h1 className="display rise mt-5 text-[clamp(2.25rem,6vw,4.5rem)]">{project.title}</h1>
           <p className="rise mt-3 text-base text-muted">{project.subtitle}</p>
           <div className="rise mt-6 flex flex-wrap items-center gap-x-8 gap-y-4">
             <Metrics items={project.metrics} className="text-base" />
@@ -115,7 +116,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
         </header>
 
         {/* Cover */}
-        <Reveal className="mt-12 rounded-3xl border border-border bg-surface p-2 sm:p-3">
+        <Reveal className="frame mt-12 bg-surface p-3 sm:p-5">
           <div className="aspect-[16/10]">
             <ProjectVisual project={project} sizes="(min-width: 1152px) 1120px, 95vw" priority />
           </div>
@@ -164,20 +165,20 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
         </section>
 
         {/* Next steps */}
-        <div className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl border border-border bg-surface p-8 sm:flex-row sm:items-center sm:p-10">
+        <div className="mt-16 flex flex-col items-start justify-between gap-6 border border-border bg-surface p-8 sm:flex-row sm:items-center sm:p-10">
           <p className="display text-xl sm:text-2xl">
-            Want to see more of my <em className="text-lime">work</em>?
+            Want to see more of my <em className="text-muted">work</em>?
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
               href="/#work"
-              className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 text-sm font-medium text-on-lime transition-colors hover:bg-lime-soft"
+              className="btn btn-solid inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold"
             >
               All projects <ArrowUpRight size={16} aria-hidden />
             </Link>
             <Link
               href="/#contact"
-              className="inline-flex items-center gap-2 rounded-full border border-border-strong px-6 py-3 text-sm font-medium transition-colors hover:border-lime hover:text-lime"
+              className="btn btn-quiet inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold"
             >
               Contact Me
             </Link>
