@@ -72,7 +72,28 @@ html[data-theme="light"] {
   --btn-solid-glow: rgb(0 0 0 / 0.35);
   --btn-quiet-bg: linear-gradient(180deg, #ffffff 0%, #ededea 160%);
 }
-/* Colours cross-fade when the theme is switched (class is added briefly by the toggle). */
+/* Accent colours offered by the header picker. Lime is the default; each has
+   a bright value for dark mode and a deep one for light mode. */
+:root {
+  --a-lime: #e3ff59;
+  --a-gold: #f5d76e;
+  --a-coral: #ff8a7a;
+  --a-sky: #7cc7ff;
+  --a-violet: #c7b0ff;
+}
+html[data-theme="light"] {
+  --a-lime: #566a00;
+  --a-gold: #7a5a00;
+  --a-coral: #b3261e;
+  --a-sky: #0b5fa5;
+  --a-violet: #5a31c4;
+}
+html[data-accent="gold"] { --color-lime: var(--a-gold); }
+html[data-accent="coral"] { --color-lime: var(--a-coral); }
+html[data-accent="sky"] { --color-lime: var(--a-sky); }
+html[data-accent="violet"] { --color-lime: var(--a-violet); }
+
+/* Colours cross-fade when the theme or accent is switched (class is added briefly). */
 html.theme-switching,
 html.theme-switching * {
   transition: background-color 0.35s var(--ease-out-quint), color 0.35s var(--ease-out-quint),
@@ -81,7 +102,7 @@ html.theme-switching * {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 2.5rem;
+  scroll-padding-top: 5rem;
   background: var(--color-bg);
 }
 html:has(dialog[open]) {
@@ -177,6 +198,16 @@ body {
   opacity: 1;
   transform: translateY(0);
   animation: wave 1.2s linear infinite;
+}
+/* The current section gets a straight accent line instead. */
+.nav-link[data-active="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: -1px;
+  height: 1px;
+  background: var(--color-lime);
 }
 @keyframes wave {
   to {

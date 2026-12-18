@@ -92,7 +92,7 @@ export default function CaseStudyDialog({
 
         {count > 0 && (
         <div className="relative mt-8">
-          <div className="aspect-[16/10]">
+          <div className="frame aspect-[16/10] bg-surface-2 p-3">
             <ProjectVisual
               project={project}
               shot={project.images[shot]}

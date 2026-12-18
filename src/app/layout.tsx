@@ -16,7 +16,7 @@ const body = Plus_Jakarta_Sans({
 });
 
 // Dark is the default. The admin always stays dark.
-const themeScript = `try{if(!location.pathname.startsWith("/admin")&&localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+const themeScript = `try{if(!location.pathname.startsWith("/admin")){var d=document.documentElement,a=localStorage.getItem("accent");if(localStorage.getItem("theme")==="light")d.dataset.theme="light";if(a&&a!=="lime")d.dataset.accent=a}}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "Eleni Tadese — Full-Stack Developer",
@@ -37,7 +37,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
-        {/* Apply the saved theme before first paint so the page never flashes. */}
+        {/* Apply the saved theme and accent before first paint so the page never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-screen bg-bg font-sans text-fg antialiased">

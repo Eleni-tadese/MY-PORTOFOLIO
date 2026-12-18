@@ -2,23 +2,10 @@ import Image from "next/image";
 import { ArrowDownRight } from "lucide-react";
 import Button from "./ui/Button";
 import RoleRotator from "./motion/RoleRotator";
+import Words from "./ui/Words";
 import type { Profile } from "@/content/types";
 
 const delay = (ms: number) => ({ "--rise-delay": `${ms}ms` }) as React.CSSProperties;
-
-/** Words that rise in one after another on page load (CSS only). */
-function Words({ text, from, step, dimAfter }: { text: string; from: number; step: number; dimAfter?: number }) {
-  return text.split(" ").map((w, i) => (
-    <span key={i}>
-      <span
-        className={`rise inline-block ${dimAfter !== undefined && i >= dimAfter ? "text-muted" : ""}`}
-        style={{ "--rise-delay": `${from + i * step}ms`, "--rise-y": "0.4em" } as React.CSSProperties}
-      >
-        {w}
-      </span>{" "}
-    </span>
-  ));
-}
 
 export default function Hero({ profile }: { profile: Profile }) {
   return (
