@@ -44,7 +44,7 @@ export default function ProjectWall({ projects }: { projects: Project[] }) {
                       className="object-cover object-top transition-transform duration-700 ease-out-quint group-hover/card:scale-[1.04]"
                     />
                   ) : (
-                    // No screenshot yet: a plain title card on the page grid.
+                    // No screenshot yet: a plain title card on the dot field.
                     <span
                       role="img"
                       aria-label={`${p.title} — ${p.subtitle}`}

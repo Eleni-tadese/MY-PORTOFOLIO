@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Menu, Send, X } from "lucide-react";
 import { nav } from "@/lib/nav";
+import ThemeToggle from "./ThemeToggle";
 
 // The bar has its own Contact button, so the centre links stop before it.
 const links = nav.slice(1, -1);
@@ -78,7 +79,7 @@ export default function Navbar({ brand, photo }: { brand: string; photo?: string
     >
       <nav
         aria-label="Primary"
-        className="flex h-16 w-full max-w-[900px] items-center justify-between gap-4 border border-border bg-bg/90 pl-4 pr-3 shadow-[0_12px_40px_-16px_rgb(0_0_0/0.8)] backdrop-blur-xl lg:pl-6"
+        className="flex h-16 w-full max-w-[900px] items-center justify-between gap-4 border border-border bg-bg/90 pl-4 pr-3 shadow-[0_12px_40px_-16px_var(--shadow-soft)] backdrop-blur-xl lg:pl-6"
       >
         <a href="#home" aria-label={`${brand} — home`} className="group/logo flex shrink-0 items-center gap-2.5">
           {photo && (
@@ -101,7 +102,7 @@ export default function Navbar({ brand, photo }: { brand: string; photo?: string
                   href={item.href}
                   data-active={current}
                   aria-current={current ? "location" : undefined}
-                  className={`nav-link block px-3 py-1.5 text-sm font-medium transition-colors duration-300 ${
+                  className={`nav-link block px-2 py-1.5 text-sm font-medium transition-colors duration-300 ${
                     current ? "text-fg" : "text-muted hover:text-fg"
                   }`}
                 >
@@ -113,6 +114,7 @@ export default function Navbar({ brand, photo }: { brand: string; photo?: string
         </ul>
 
         <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
           <a
             href="#contact"
             className="btn btn-quiet hidden items-center gap-2 px-4 py-2.5 text-[15px] font-semibold leading-none sm:inline-flex"

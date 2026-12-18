@@ -24,19 +24,18 @@ export default async function Home() {
 
   return (
     <div className="relative">
-      {/* Blueprint grid behind the top of the page; it fades out further down. */}
+      {/* Dot field behind the top of the page; it fades out further down. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[1400px]">
-        <div className="texture-grid absolute inset-0" />
-        <div className="texture-grid-major absolute inset-0" />
-        <div className="texture-ticks absolute inset-0" />
+        <div className="texture-dots absolute inset-0" />
+        <div className="texture-marks absolute inset-0" />
       </div>
       <Effects />
       <Navbar brand={c.profile.name.split(" ")[0]} photo={c.profile.photo} />
       <main id="main" className="relative">
         <Hero profile={c.profile} />
+        <Projects projects={featured} github={c.socials.github} />
         <Marquee groups={c.skillGroups} />
         <About profile={c.profile} education={c.education} certificates={c.certificates} />
-        <Projects projects={featured} github={c.socials.github} />
         <Experience items={c.experience} />
         <Skills
           a2sv={c.profile.a2sv}

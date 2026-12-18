@@ -10,7 +10,7 @@ export default function Projects({ projects, github }: { projects: Project[]; gi
     <Section id="work" labelledBy="work-title">
       <SectionHeading
         id="work-title"
-        index="02"
+        index="01"
         eyebrow="Selected Work"
         title="Things I’ve"
         dim="built"

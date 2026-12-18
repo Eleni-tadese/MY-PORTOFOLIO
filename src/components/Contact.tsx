@@ -15,7 +15,7 @@ export default function Contact({ socials }: { socials: Socials }) {
   return (
     <Section id="contact" labelledBy="contact-title">
       <Reveal className="relative isolate overflow-hidden border border-border bg-surface px-6 py-16 text-center sm:px-12 sm:py-20">
-        {/* Same blueprint grid as the top of the page, fading out from the top edge */}
+        {/* Same dot field as the top of the page, fading out from the top edge */}
         <div
           aria-hidden
           className="texture-poster absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_top,#000,transparent_65%)]"

@@ -30,6 +30,55 @@
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ------------------------------------------------------------------
+   Themes. Dark is the default; the header toggle sets data-theme="light"
+   on <html> (public pages only). Everything below reads these variables,
+   so a theme is just this one block of values.
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+  --dot: rgb(255 255 255 / 0.13);
+  --grain-opacity: 0.07;
+  --grain-blend: overlay;
+  --spot: rgb(255 255 255 / 0.045);
+  --shadow-deep: rgb(0 0 0 / 0.95);
+  --shadow-soft: rgb(0 0 0 / 0.8);
+  --btn-solid-bg: linear-gradient(180deg, #ffffff 0%, #808080 140%);
+  --btn-solid-fg: #0f0f0f;
+  --btn-solid-glow: rgb(255 255 255 / 0.4);
+  --btn-quiet-bg: linear-gradient(180deg, #2a2a2a -80%, #080808 100%);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-surface-2: #efefec;
+  --color-border: rgb(0 0 0 / 0.1);
+  --color-border-strong: rgb(0 0 0 / 0.22);
+  --color-fg: #0a0a0a;
+  --color-muted: #555555;
+  --color-subtle: #6e6e6e;
+  /* Lime is unreadable on white, so the accent deepens to an olive-lime. */
+  --color-lime: #566a00;
+
+  --dot: rgb(0 0 0 / 0.16);
+  --grain-opacity: 0.12;
+  --grain-blend: multiply;
+  --spot: rgb(0 0 0 / 0.03);
+  --shadow-deep: rgb(0 0 0 / 0.22);
+  --shadow-soft: rgb(0 0 0 / 0.18);
+  --btn-solid-bg: linear-gradient(180deg, #2e2e2e 0%, #000000 100%);
+  --btn-solid-fg: #ffffff;
+  --btn-solid-glow: rgb(0 0 0 / 0.35);
+  --btn-quiet-bg: linear-gradient(180deg, #ffffff 0%, #ededea 160%);
+}
+/* Colours cross-fade when the theme is switched (class is added briefly by the toggle). */
+html.theme-switching,
+html.theme-switching * {
+  transition: background-color 0.35s var(--ease-out-quint), color 0.35s var(--ease-out-quint),
+    border-color 0.35s var(--ease-out-quint), box-shadow 0.35s var(--ease-out-quint) !important;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 2.5rem;
@@ -48,7 +97,7 @@ body {
 
 ::selection {
   background: var(--color-lime);
-  color: var(--color-on-lime);
+  color: var(--color-bg);
 }
 
 :focus-visible {
@@ -75,41 +124,31 @@ body {
   text-transform: uppercase;
 }
 
-/* ---- Page texture: blueprint grid behind the top, grain over everything ---- */
-.texture-grid,
-.texture-grid-major,
-.texture-ticks {
+/* ---- Page texture: dot field behind the top, grain over everything ---- */
+.texture-dots,
+.texture-marks {
   -webkit-mask-image: linear-gradient(rgb(0 0 0 / 0.95) 0, rgb(0 0 0 / 0.5) 600px, transparent 1400px);
   mask-image: linear-gradient(rgb(0 0 0 / 0.95) 0, rgb(0 0 0 / 0.5) 600px, transparent 1400px);
 }
-.texture-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.035) 1px, transparent 1px);
-  background-size: 64px 64px;
+/* One small dot every 24px. */
+.texture-dots {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.6px);
+  background-size: 24px 24px;
 }
-.texture-grid-major {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
-  background-size: 256px 256px;
+/* Every eighth dot sits inside a small diamond. */
+.texture-marks {
+  opacity: 0.55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cpath d='M108 101l7 7-7 7-7-7z' fill='none' stroke='%23999' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 192px 192px;
 }
-/* Small corner marks where the major lines cross. */
-.texture-ticks {
-  opacity: 0.6;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cpath d='M0 0v6M0 0h6M250 0h6M256 0v6M0 250v6M0 256h6M256 250v6M250 256h6' fill='none' stroke='%23999' stroke-width='1'/%3E%3C/svg%3E");
-  background-size: 256px 256px;
-}
-/* The same fine grid, unmasked, for title cards and panels. */
+/* The same dot field, unmasked and finer, for title cards and panels. */
 .texture-poster {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.6px);
+  background-size: 20px 20px;
 }
 .texture-grain {
-  opacity: 0.07;
-  mix-blend-mode: overlay;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
 }
@@ -122,13 +161,13 @@ body {
 .nav-link::after {
   content: "";
   position: absolute;
-  left: 0.75rem;
+  left: 0.5rem;
   bottom: -2px;
-  width: calc(100% - 1.5rem);
+  width: calc(100% - 1rem);
   height: 6px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='6' viewBox='0 0 20 6'%3E%3Cpath d='M0 3 Q 5 0 10 3 T 20 3' fill='none' stroke='%23E3FF59' stroke-width='1.5'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-size: 20px 6px;
+  background-color: var(--color-lime);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='6' viewBox='0 0 20 6'%3E%3Cpath d='M0 3 Q 5 0 10 3 T 20 3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x 0 0 / 20px 6px;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='6' viewBox='0 0 20 6'%3E%3Cpath d='M0 3 Q 5 0 10 3 T 20 3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x 0 0 / 20px 6px;
   opacity: 0;
   transform: translateY(3px);
   transition: opacity 0.25s ease, transform 0.25s ease;
@@ -141,7 +180,8 @@ body {
 }
 @keyframes wave {
   to {
-    background-position-x: 20px;
+    -webkit-mask-position-x: 20px;
+    mask-position-x: 20px;
   }
 }
 
@@ -150,7 +190,7 @@ body {
   position: relative;
   background-image: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, -300%),
-    rgb(255 255 255 / 0.045),
+    var(--spot),
     transparent 45%
   );
   transition: border-color 0.3s var(--ease-out-quint);
@@ -172,25 +212,25 @@ body {
   transform: translateY(0);
 }
 .btn-solid {
-  color: var(--color-on-lime);
-  background: linear-gradient(180deg, #ffffff 0%, #808080 140%);
+  color: var(--btn-solid-fg);
+  background: var(--btn-solid-bg);
 }
 .btn-solid:hover {
   filter: brightness(1.06);
-  box-shadow: 0 12px 32px -12px rgb(255 255 255 / 0.4);
+  box-shadow: 0 12px 32px -12px var(--btn-solid-glow);
 }
 .btn-quiet {
   color: var(--color-fg);
-  background: linear-gradient(180deg, #2a2a2a -80%, var(--color-bg) 100%);
+  background: var(--btn-quiet-bg);
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
 .btn-quiet:hover {
-  box-shadow: inset 0 0 0 1px var(--color-border-strong), 0 12px 32px -16px rgb(0 0 0 / 0.9);
+  box-shadow: inset 0 0 0 1px var(--color-border-strong), 0 12px 32px -16px var(--shadow-soft);
 }
 
 /* ---- Framed screenshots ---- */
 .frame {
-  box-shadow: inset 0 0 0 1px var(--color-border), 0 30px 60px -32px rgb(0 0 0 / 0.95);
+  box-shadow: inset 0 0 0 1px var(--color-border), 0 30px 60px -32px var(--shadow-deep);
 }
 
 /* ---- Scroll reveal (only hidden when JS can reveal it) ---- */
@@ -291,7 +331,7 @@ body {
 
 /* ---- Dialogs ---- */
 dialog::backdrop {
-  background: rgb(8 8 8 / 0.8);
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
   backdrop-filter: blur(8px);
 }
 dialog[open] {
@@ -316,7 +356,7 @@ dialog[open] {
 .timeline-dot[data-on] {
   background: var(--color-lime);
   border-color: var(--color-lime);
-  box-shadow: 0 0 0 4px rgb(227 255 89 / 0.12);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-lime) 14%, transparent);
 }
 
 .pulse-dot {
@@ -324,10 +364,10 @@ dialog[open] {
 }
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 0 rgb(227 255 89 / 0.5);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-lime) 50%, transparent);
   }
   100% {
-    box-shadow: 0 0 0 10px rgb(227 255 89 / 0);
+    box-shadow: 0 0 0 10px transparent;
   }
 }
 

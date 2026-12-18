@@ -24,7 +24,7 @@ export default function About({
     <Section id="about" labelledBy="about-title">
       <SectionHeading
         id="about-title"
-        index="01"
+        index="02"
         eyebrow="About Me"
         title="Engineer, builder,"
         dim="evaluator"

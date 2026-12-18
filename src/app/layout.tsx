@@ -15,6 +15,9 @@ const body = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+// Dark is the default. The admin always stays dark.
+const themeScript = `try{if(!location.pathname.startsWith("/admin")&&localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
+
 export const metadata: Metadata = {
   title: "Eleni Tadese — Full-Stack Developer",
   description:
@@ -23,7 +26,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#080808",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({
@@ -32,11 +35,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Apply the saved theme before first paint so the page never flashes. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-screen bg-bg font-sans text-fg antialiased">
         <a
           href="#main"
-          className="fixed left-4 top-4 z-[100] -translate-y-20 bg-fg px-4 py-2 text-sm font-semibold text-on-lime transition-transform focus:translate-y-0"
+          className="fixed left-4 top-4 z-[100] -translate-y-20 bg-fg px-4 py-2 text-sm font-semibold text-bg transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>

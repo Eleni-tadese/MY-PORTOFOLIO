@@ -31,7 +31,7 @@ export default function CopyEmail({ email }: { email: string }) {
       {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
       <span
         role="status"
-        className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap bg-fg px-3 py-1 text-xs font-semibold text-on-lime transition-opacity ${
+        className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap bg-fg px-3 py-1 text-xs font-semibold text-bg transition-opacity ${
           copied ? "opacity-100" : "opacity-0"
         }`}
       >
