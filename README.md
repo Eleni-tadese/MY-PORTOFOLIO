@@ -5,6 +5,32 @@ Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Postgres (Neon) via 
 All site content is edited in the admin dashboard at **`/admin`**. The public
 pages are statically generated and refreshed automatically whenever you save.
 
+## What's on the site
+
+A single scrolling page, plus a case-study page per project:
+
+- **Hero** — name, rotating role, short intro, and buttons for work, CV and contact.
+- **About** — what I do, services, education and certificates.
+- **Projects** — a 3D carousel of featured work with case studies.
+- **Experience** — a scroll-linked timeline.
+- **Skills** — a tabbed explorer: Programming, Frontend, Backend, Databases, AI & Tools.
+- **Contact** — email, GitHub, LinkedIn, LeetCode and Codeforces.
+
+## Featured projects
+
+| Project | What it is | Stack | Links |
+| --- | --- | --- | --- |
+| **Finot** — 2nd Place, AGT-HUB Hackathon | Management platform for a student fellowship: registration, courses, attendance, mentorship families, counseling and donations, in three languages. | React, TypeScript, Tailwind CSS, Django REST Framework, PostgreSQL, Docker, Chapa API | [Live](https://finot.pages.dev) · [Code](https://github.com/AGT-HUB-ASTU-Gibi-Gubaie/hackathon-2026-HIRUY) |
+| **SraHub** — A2SV internship team project | A live job board connecting talent with employers across Ethiopia. | Next.js, Redux, Go | [Live](https://srahub-web.firaolkef.workers.dev/) · [Code](https://github.com/A2SV-ASTU/srahub) |
+| **Evangadi Forum** | A community Q&A forum where users post questions, answer others and manage their own content. | React, Tailwind CSS, Node.js, Express, MySQL | [Live](https://evangadi-forum-bci5-pi.vercel.app/login) · [Code](https://github.com/Eleni-tadese/evangadi-forum) |
+| **Job Match Tracker** | Tracks job applications and scores how well a resume fits each role. | FastAPI, SQLAlchemy, SQLite, Next.js, TypeScript, Tailwind CSS | [Code](https://github.com/Eleni-tadese/job-match-tracker) |
+
+## Experience
+
+- **AI Software Evaluation Contributor**, AfterQuery Experts — authoring software engineering benchmarks and evaluating AI-generated code.
+- **Frontend Engineer**, A2SV Internship (SraHub) — building pages for a live job board in a 5-engineer Next.js team.
+- **AI & Computer Vision Intern**, Ethronics Institute of Robotics and Autonomous Systems — built an Amharic OCR dataset and text-recognition pipelines.
+
 ## How it fits together
 
 | Piece | Where |
