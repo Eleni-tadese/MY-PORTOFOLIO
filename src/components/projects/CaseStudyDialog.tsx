@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import type { Project } from "@/content/types";
+import { GithubIcon } from "../icons";
 import Chip from "../ui/Chip";
 import Metrics from "../ui/Metrics";
-import ProjectLinks from "../ui/ProjectLinks";
 import ProjectVisual from "./ProjectVisual";
 
 /** Modal case study with a swipeable screenshot gallery. */
@@ -65,13 +65,40 @@ export default function CaseStudyDialog({
         </h3>
         <p className="mt-2 text-muted">{project.subtitle}</p>
         <Metrics items={project.metrics} className="mt-4" />
-        {project.caseStudy && (
-          <Link
-            href={`/projects/${project.slug}`}
-            className="btn btn-solid mt-6 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold"
-          >
-            Read the full case study <ArrowUpRight size={15} aria-hidden />
-          </Link>
+        {/* The actions a visitor came for, up top where they can't be missed. */}
+        {(project.live || project.code || project.caseStudy) && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {project.live && (
+              <a
+                href={project.live}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-solid inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold leading-none"
+              >
+                <ExternalLink size={15} aria-hidden /> Live demo
+                <span className="sr-only">(opens in new tab)</span>
+              </a>
+            )}
+            {project.code && (
+              <a
+                href={project.code}
+                target="_blank"
+                rel="noreferrer"
+                className={`btn ${project.live ? "btn-quiet" : "btn-solid"} inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold leading-none`}
+              >
+                <GithubIcon size={15} /> Code
+                <span className="sr-only">(opens in new tab)</span>
+              </a>
+            )}
+            {project.caseStudy && (
+              <Link
+                href={`/projects/${project.slug}`}
+                className={`btn ${project.live || project.code ? "btn-quiet" : "btn-solid"} inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold leading-none`}
+              >
+                Full case study <ArrowUpRight size={15} aria-hidden />
+              </Link>
+            )}
+          </div>
         )}
 
         {project.video && (
@@ -158,9 +185,6 @@ export default function CaseStudyDialog({
                 </li>
               ))}
             </ul>
-            <div className="mt-8">
-              <ProjectLinks live={project.live} code={project.code} label={project.title} />
-            </div>
             {project.demo && (
               <div className="mt-8 border border-lime/30 bg-bg p-5">
                 <h4 className="eyebrow text-[10px] text-lime">Demo account</h4>
