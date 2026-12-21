@@ -45,6 +45,17 @@ export function signUpload(kind: UploadKind) {
   };
 }
 
+/**
+ * Store an image that lives at another address (used for captured screenshots).
+ * Cloudinary fetches it itself and keeps it as WebP in the images folder.
+ */
+export async function uploadRemoteImage(url: string): Promise<{ url: string; publicId: string }> {
+  configure();
+  const { folder } = FOLDERS.image;
+  const result = await cloudinary.uploader.upload(url, { folder, resource_type: "image", format: "webp" });
+  return { url: result.secure_url, publicId: result.public_id };
+}
+
 /** Best-effort delete of assets that are no longer referenced. */
 export async function destroyAssets(publicIds: (string | null | undefined)[], kind: UploadKind = "image") {
   const ids = publicIds.filter((id): id is string => Boolean(id));

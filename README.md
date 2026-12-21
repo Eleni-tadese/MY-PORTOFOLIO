@@ -94,6 +94,9 @@ setup. Two optional variables add to it:
 - `GITHUB_TOKEN` — raises GitHub's limit from 60 to 5,000 requests an hour and
   allows private repositories.
 
+The project editor can also take a 1600×1000 screenshot of a public page
+(Microlink free API, no key) and store it in Cloudinary.
+
 Nothing is published automatically: the result lands in the form for review.
 
 ## Changing the admin password

@@ -13,6 +13,12 @@
  */
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
+/**
+ * Tried in turn when the first model is overloaded (HTTP 503) or over its
+ * free quota (429): another fast free model first, then a slower larger one.
+ */
+const FALLBACK_MODELS = ["gemini-3.1-flash-lite", "gemini-3.8-flash"];
+
 /** An error whose message is safe and useful to show in the admin. */
 export class GeminiError extends Error {}
 
@@ -24,15 +30,12 @@ type GenerateResponse = {
   error?: { message?: string };
 };
 
-/** Ask for a JSON object. The caller validates the shape. */
-export async function generateJson(system: string, user: string): Promise<unknown> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new GeminiError("GEMINI_API_KEY is not set.");
-  const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-  let res: Response;
+/** One request to one model. Returns the HTTP response, or null if it timed out. */
+async function call(model: string, key: string, system: string, user: string, timeoutMs: number) {
   try {
-    res = await fetch(
+    return await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
@@ -43,23 +46,66 @@ export async function generateJson(system: string, user: string): Promise<unknow
           generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
         }),
         cache: "no-store",
-        signal: AbortSignal.timeout(40_000),
+        signal: AbortSignal.timeout(timeoutMs),
       }
     );
   } catch {
-    throw new GeminiError("Gemini did not answer in time (the free tier can be slow). Try again.");
+    return null;
+  }
+}
+
+/** Ask for a JSON object. The caller validates the shape. */
+export async function generateJson(system: string, user: string): Promise<unknown> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new GeminiError("GEMINI_API_KEY is not set.");
+  const first = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
+  const models = [first, ...FALLBACK_MODELS.filter((m) => m !== first)];
+
+  // Google's free tier is often briefly overloaded. Each model gets two tries
+  // (a short pause between them) before moving to the next; the whole thing is
+  // kept under about 40 seconds so the admin action stays inside its time limit.
+  const deadline = Date.now() + 40_000;
+  let res: Response | null = null;
+  let lastProblem = "busy";
+  outer: for (const model of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const left = deadline - Date.now();
+      if (left < 4_000) break outer;
+      res = await call(model, key, system, user, Math.min(left, 25_000));
+      if (res?.ok) break outer;
+      if (!res) {
+        lastProblem = "timeout";
+        break; // a timeout already used its share of time: try the next model
+      }
+      if (res.status === 429) {
+        lastProblem = "quota";
+        break; // this model's free quota is used up: try the next model
+      }
+      if (res.status === 404) {
+        lastProblem = "missing";
+        break; // model retired or misnamed: try the next model
+      }
+      if (res.status < 500) break outer; // a request problem no retry will fix
+      lastProblem = "busy";
+      await sleep(1_200);
+    }
   }
 
-  if (res.status === 429) {
-    throw new GeminiError("The Gemini free-tier limit is used up for now. Try again later (daily limits reset at midnight Pacific time).");
+  if (!res?.ok) {
+    if (res && (res.status === 400 || res.status === 401 || res.status === 403)) {
+      throw new GeminiError("Gemini rejected the request. Check GEMINI_API_KEY (and GEMINI_MODEL, if set).");
+    }
+    if (lastProblem === "quota") {
+      throw new GeminiError("The Gemini free-tier limit is used up for now. Try again later (daily limits reset at midnight Pacific time).");
+    }
+    if (lastProblem === "timeout") {
+      throw new GeminiError("Gemini did not answer in time (the free tier can be slow). Try again.");
+    }
+    if (lastProblem === "missing") {
+      throw new GeminiError("The Gemini models this site uses were not found. Set GEMINI_MODEL to a current free model.");
+    }
+    throw new GeminiError("Gemini is overloaded right now (all free models were tried). Wait a minute and try again.");
   }
-  if (res.status === 400 || res.status === 401 || res.status === 403) {
-    throw new GeminiError("Gemini rejected the request. Check GEMINI_API_KEY (and GEMINI_MODEL, if set).");
-  }
-  if (res.status === 404) {
-    throw new GeminiError(`Gemini model “${model}” was not found. Set GEMINI_MODEL to a current free model.`);
-  }
-  if (!res.ok) throw new GeminiError(`Gemini returned an error (${res.status}). Try again later.`);
 
   const data = (await res.json()) as GenerateResponse;
   if (data.promptFeedback?.blockReason) {

@@ -14,6 +14,7 @@ import ProjectLinks from "@/components/ui/ProjectLinks";
 import { Checkbox, FieldGroup, LinesField, TextArea, TextField } from "../fields";
 import GithubImport from "../GithubImport";
 import Preview from "../Preview";
+import ScreenshotCapture from "../ScreenshotCapture";
 import SaveBar from "../SaveBar";
 import Uploader from "../Uploader";
 import { useDraft } from "../useSave";
@@ -229,6 +230,26 @@ export default function ProjectEditor({
               </li>
             ))}
           </ul>
+          <ScreenshotCapture
+            liveUrl={draft.live}
+            onCaptured={(shot) =>
+              setDraft((d) => {
+                // "/login" → "login page"; the site root → "home page".
+                const path = (() => {
+                  try {
+                    return new URL(shot.page).pathname.replace(/^\/+|\/+$/g, "");
+                  } catch {
+                    return "";
+                  }
+                })();
+                const name = path ? `${path.split("/").pop()!.replace(/[-_]+/g, " ")} page` : "home page";
+                return {
+                  ...d,
+                  images: [...d.images, { src: shot.url, alt: `${d.title || "Project"} ${name}`, publicId: shot.publicId }],
+                };
+              })
+            }
+          />
           <Uploader
             kind="image"
             label="Upload screenshots"
