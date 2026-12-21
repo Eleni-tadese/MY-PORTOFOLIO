@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, Briefcase, FolderKanban, Home, LayoutDashboard, Mail, ScanSearch, Sparkles, Wrench } from "lucide-react";
+import { Award, Briefcase, FolderKanban, Home, Inbox, LayoutDashboard, Mail, ScanSearch, Sparkles, Wrench } from "lucide-react";
 
 const items = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -13,6 +13,7 @@ const items = [
   { href: "/admin/skills", label: "Skills", icon: Wrench },
   { href: "/admin/credentials", label: "Credentials", icon: Award },
   { href: "/admin/contact", label: "Contact", icon: Mail },
+  { href: "/admin/messages", label: "Messages", icon: Inbox },
   { href: "/admin/review", label: "Review from GitHub", icon: ScanSearch },
 ];
 

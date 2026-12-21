@@ -128,3 +128,20 @@ export const loginAttempts = pgTable(
   },
   (t) => [index("login_attempts_ip_time_idx").on(t.ip, t.createdAt)]
 );
+
+/** Messages sent through the public contact form; read in Admin → Messages. */
+export const contactMessages = pgTable(
+  "contact_messages",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    subject: text("subject").notNull().default(""),
+    body: text("body").notNull(),
+    /** Sender's IP, kept only to limit how many messages one address can send. */
+    ip: text("ip").notNull().default(""),
+    read: boolean("read").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("contact_messages_time_idx").on(t.createdAt), index("contact_messages_ip_time_idx").on(t.ip, t.createdAt)]
+);
