@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import type { Project } from "@/content/types";
 import { saveProject } from "@/app/admin/actions";
+import type { ImportFields } from "@/app/admin/github-actions";
 import ProjectVisual from "@/components/projects/ProjectVisual";
 import Chip from "@/components/ui/Chip";
 import Metrics from "@/components/ui/Metrics";
 import ProjectLinks from "@/components/ui/ProjectLinks";
 import { Checkbox, FieldGroup, LinesField, TextArea, TextField } from "../fields";
+import GithubImport from "../GithubImport";
 import Preview from "../Preview";
 import SaveBar from "../SaveBar";
 import Uploader from "../Uploader";
@@ -87,7 +89,17 @@ function toPreview(d: Draft): Project {
   };
 }
 
-export default function ProjectEditor({ project }: { project: Project | null }) {
+export default function ProjectEditor({
+  project,
+  aiEnabled = false,
+  initialRepo = "",
+}: {
+  project: Project | null;
+  /** Whether GEMINI_API_KEY is set, so the import panel can offer AI writing. */
+  aiEnabled?: boolean;
+  /** Repository to pre-fill in the import panel (from "New on GitHub"). */
+  initialRepo?: string;
+}) {
   const router = useRouter();
   const isNew = !project;
   const [slugTouched, setSlugTouched] = useState(!isNew);
@@ -106,6 +118,33 @@ export default function ProjectEditor({ project }: { project: Project | null }) 
     setImages(next);
   };
 
+  /** Put what was read from GitHub into the form (still unsaved). */
+  const applyImport = (f: ImportFields, overwrite: boolean) =>
+    setDraft((d) => {
+      const pick = (cur: string, next: string) => (next && (overwrite || !cur.trim()) ? next : cur);
+      const pickList = (cur: string[], next: string[]) => (next.length && (overwrite || clean(cur).length === 0) ? next : cur);
+      return {
+        ...d,
+        title: pick(d.title, f.title),
+        // The slug is part of a published URL: only set it on a new project the admin hasn't named.
+        slug: isNew && !slugTouched ? f.slug : d.slug,
+        subtitle: pick(d.subtitle, f.subtitle),
+        tag: pick(d.tag, f.tag),
+        summary: pick(d.summary, f.summary),
+        role: pick(d.role, f.role),
+        metrics: pickList(d.metrics, f.metrics),
+        highlights: pickList(d.highlights, f.highlights),
+        stack: pickList(d.stack, f.stack),
+        live: pick(d.live, f.live),
+        code: pick(d.code, f.code),
+        caseStudy: {
+          ...d.caseStudy,
+          problem: pick(d.caseStudy.problem, f.problem),
+          approach: pick(d.caseStudy.approach, f.approach),
+        },
+      };
+    });
+
   const onSave = () =>
     save((r) => {
       if (isNew && r.id) router.replace(`/admin/projects/${r.id}`);
@@ -117,6 +156,13 @@ export default function ProjectEditor({ project }: { project: Project | null }) 
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="space-y-6">
+        <GithubImport
+          initialUrl={initialRepo || project?.code || ""}
+          aiEnabled={aiEnabled}
+          isNew={isNew}
+          onApply={applyImport}
+        />
+
         <FieldGroup title="Basics">
           <TextField
             label="Title"

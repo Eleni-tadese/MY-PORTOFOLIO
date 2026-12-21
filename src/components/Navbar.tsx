@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Menu, Send, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { nav } from "@/lib/nav";
 import ThemeToggle from "./ThemeToggle";
 import AccentPicker from "./AccentPicker";
@@ -100,15 +100,20 @@ export default function Navbar({
 
         <div className="flex shrink-0 items-center gap-2">
           <div className="flex items-center">
+            <AccentPicker />
             <ThemeToggle />
-            <AccentPicker className="-ml-px" />
           </div>
           <a
             href={`${base}#contact`}
-            className="btn btn-quiet hidden items-center gap-2 px-4 py-2.5 text-[15px] font-semibold leading-none sm:inline-flex"
+            className="btn btn-quiet group/contact hidden items-center gap-1.5 px-4 py-2.5 text-[15px] font-semibold leading-none sm:inline-flex"
           >
-            <Send size={16} strokeWidth={1.5} aria-hidden />
             Contact me
+            <ArrowUpRight
+              size={16}
+              strokeWidth={1.5}
+              aria-hidden
+              className="transition-transform duration-300 ease-out-quint group-hover/contact:-translate-y-0.5 group-hover/contact:translate-x-0.5"
+            />
           </a>
           <button
             type="button"

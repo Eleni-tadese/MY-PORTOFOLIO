@@ -81,6 +81,21 @@ A single scrolling page, plus a case-study page per project:
 | `npm run db:studio` | Browse the database (Drizzle Studio) |
 | `npm run admin:hash` | Generate `ADMIN_PASSWORD_HASH` for a new password |
 
+## GitHub import (optional, free)
+
+The admin can read a GitHub repository and fill the project form as a draft
+("Fill from GitHub"), list repositories that are not in the portfolio yet, and
+suggest skills found in the code. This uses GitHub's free API and needs no
+setup. Two optional variables add to it:
+
+- `GEMINI_API_KEY` — a free key from Google AI Studio. Turns on AI drafting of
+  the project text. On the free tier Google may use the text sent to improve
+  its products; only public repository content is sent.
+- `GITHUB_TOKEN` — raises GitHub's limit from 60 to 5,000 requests an hour and
+  allows private repositories.
+
+Nothing is published automatically: the result lands in the form for review.
+
 ## Changing the admin password
 
 Run `npm run admin:hash`, put the new value in `ADMIN_PASSWORD_HASH` (locally

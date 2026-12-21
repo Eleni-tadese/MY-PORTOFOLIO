@@ -9,6 +9,7 @@ import { FieldGroup, LinesField, TextArea, TextField } from "../fields";
 import ListEditor from "../ListEditor";
 import Preview from "../Preview";
 import SaveBar from "../SaveBar";
+import SkillSuggestions from "../SkillSuggestions";
 import { useDraft } from "../useSave";
 
 /** Drop database ids; lists are saved as a whole, in order. */
@@ -85,10 +86,27 @@ export function SkillsEditor({ initial, projects }: { initial: SkillGroup[]; pro
     strip(initial),
     saveSkillGroups as (v: Group[]) => ReturnType<typeof saveSkillGroups>
   );
+
+  /** Add skills found on GitHub to the matching group (created if missing). */
+  const addSuggested = (picked: { skill: string; group: string }[]) =>
+    setDraft((groups) => {
+      const next = groups.map((g) => ({ ...g, items: [...g.items] }));
+      for (const { skill, group } of picked) {
+        let target = next.find((g) => g.title.trim().toLowerCase() === group.toLowerCase());
+        if (!target) {
+          target = { title: group, items: [] };
+          next.push(target);
+        }
+        if (!target.items.some((s) => s.trim().toLowerCase() === skill.toLowerCase())) target.items.push(skill);
+      }
+      return next;
+    });
+
   return (
     <Layout
       form={
         <>
+          <SkillSuggestions onAdd={addSuggested} />
           <ListEditor
             items={draft}
             onChange={setDraft}

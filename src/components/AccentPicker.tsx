@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 /** Accent choices; the colours themselves are the --a-* variables in globals.css. */
 const ACCENTS = [
@@ -22,81 +22,47 @@ const subscribe = (cb: () => void) => {
   return () => window.removeEventListener(EVENT, cb);
 };
 
-/** Square header button showing the current accent; opens a row of swatches. */
+/**
+ * Accent control drawn as a strip of five colour bars, like a paint chart.
+ * The current colour stands taller; each press moves on to the next one.
+ */
 export default function AccentPicker({ className = "" }: { className?: string }) {
   const accent = useSyncExternalStore(subscribe, read, () => "lime" as Accent);
-  const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const label = ACCENTS.find((a) => a.id === accent)?.label ?? "Lime";
+  const index = ACCENTS.findIndex((a) => a.id === accent);
+  const next = ACCENTS[(index + 1) % ACCENTS.length];
 
-  // Close on outside press or Escape.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  const choose = (id: Accent) => {
+  const cycle = () => {
     const el = document.documentElement;
     el.classList.add("theme-switching");
-    if (id === "lime") el.removeAttribute("data-accent");
-    else el.setAttribute("data-accent", id);
+    if (next.id === "lime") el.removeAttribute("data-accent");
+    else el.setAttribute("data-accent", next.id);
     try {
-      localStorage.setItem("accent", id);
+      localStorage.setItem("accent", next.id);
     } catch {
       // Private mode: the choice just won't be remembered.
     }
     window.dispatchEvent(new Event(EVENT));
     setTimeout(() => el.classList.remove("theme-switching"), 400);
-    setOpen(false);
   };
 
   return (
-    <div ref={root} className={`relative ${className}`}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`Accent colour: ${label}. Choose another`}
-        title="Accent colour"
-        onClick={() => setOpen((v) => !v)}
-        className="grid h-9 w-9 place-items-center border border-border transition-colors duration-150 hover:border-border-strong"
-      >
-        <span className="h-3.5 w-3.5 bg-lime" />
-      </button>
-
-      {open && (
-        <div
-          role="menu"
-          aria-label="Accent colour"
-          className="absolute right-0 top-full z-10 mt-2 flex gap-1 border border-border bg-surface p-1.5 shadow-[0_12px_32px_-16px_var(--shadow-soft)]"
-        >
-          {ACCENTS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              role="menuitemradio"
-              aria-checked={a.id === accent}
-              aria-label={a.label}
-              title={a.label}
-              onClick={() => choose(a.id)}
-              className={`grid h-8 w-8 place-items-center border transition-colors duration-150 ${
-                a.id === accent ? "border-fg" : "border-transparent hover:border-border-strong"
-              }`}
-            >
-              <span className="h-4 w-4" style={{ background: `var(--a-${a.id})` }} />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <button
+      type="button"
+      onClick={cycle}
+      aria-label={`Accent colour: ${ACCENTS[index].label}. Change to ${next.label}`}
+      title={`Accent: ${ACCENTS[index].label} — click for ${next.label}`}
+      className={`group flex h-9 shrink-0 items-end gap-[3px] px-2 pb-[9px] ${className}`}
+    >
+      {ACCENTS.map((a) => (
+        <span
+          key={a.id}
+          aria-hidden
+          className={`w-[4px] transition-[height,opacity] duration-300 ease-out-quint ${
+            a.id === accent ? "h-[18px] opacity-100" : "h-[10px] opacity-45 group-hover:opacity-80"
+          }`}
+          style={{ background: `var(--a-${a.id})` }}
+        />
+      ))}
+    </button>
   );
 }

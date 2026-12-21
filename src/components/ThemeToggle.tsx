@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Moon, Sun } from "lucide-react";
 
 type Theme = "dark" | "light";
 const EVENT = "themechange";
@@ -12,7 +11,10 @@ const subscribe = (cb: () => void) => {
   return () => window.removeEventListener(EVENT, cb);
 };
 
-/** Square header button that switches between the dark and light themes. */
+/**
+ * Theme switch drawn as a half-filled disc: the filled half is the side that
+ * is "lit". Switching themes turns the disc half a turn.
+ */
 export default function ThemeToggle() {
   // The theme lives on <html> (set before paint by the script in layout.tsx).
   const theme = useSyncExternalStore(subscribe, read, () => "dark" as Theme);
@@ -21,8 +23,8 @@ export default function ThemeToggle() {
   const toggle = () => {
     const root = document.documentElement;
     root.classList.add("theme-switching");
-    if (next === "light") root.dataset.theme = "light";
-    else delete root.dataset.theme;
+    if (next === "light") root.setAttribute("data-theme", "light");
+    else root.removeAttribute("data-theme");
     try {
       localStorage.setItem("theme", next);
     } catch {
@@ -38,9 +40,21 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={`Switch to ${next} theme`}
       title={`Switch to ${next} theme`}
-      className="grid h-9 w-9 shrink-0 place-items-center border border-border text-muted transition-colors duration-150 hover:border-border-strong hover:text-fg"
+      className="group grid h-9 w-9 shrink-0 place-items-center text-muted transition-colors duration-200 hover:text-fg"
     >
-      {theme === "dark" ? <Moon size={16} strokeWidth={1.5} /> : <Sun size={16} strokeWidth={1.5} />}
+      <svg
+        viewBox="0 0 20 20"
+        width="18"
+        height="18"
+        aria-hidden
+        className={`transition-transform duration-500 ease-out-quint group-hover:scale-110 ${
+          theme === "light" ? "rotate-180" : ""
+        }`}
+      >
+        <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        {/* Left half filled */}
+        <path d="M10 2.75a7.25 7.25 0 0 0 0 14.5z" fill="currentColor" />
+      </svg>
     </button>
   );
 }

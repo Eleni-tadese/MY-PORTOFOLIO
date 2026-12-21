@@ -1,7 +1,11 @@
 import { notFound } from "next/navigation";
 import ProjectEditor from "@/components/admin/editors/ProjectEditor";
+import { geminiConfigured } from "@/lib/gemini";
 import { getAdminContent } from "../../../data";
 import PageHeader from "../../PageHeader";
+
+// "Fill from GitHub" reads several GitHub endpoints and may wait on Gemini.
+export const maxDuration = 60;
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -11,7 +15,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <PageHeader title={project.title} description="Edit details, screenshots and the case study." problem={problem} />
-      <ProjectEditor key={project.id} project={project} />
+      <ProjectEditor key={project.id} project={project} aiEnabled={geminiConfigured()} />
     </>
   );
 }
