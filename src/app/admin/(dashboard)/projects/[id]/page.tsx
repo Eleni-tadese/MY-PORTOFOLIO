@@ -14,7 +14,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!project) notFound();
   return (
     <>
-      <PageHeader title={project.title} description="Edit details, screenshots and the case study." problem={problem} />
+      <PageHeader title={project.title} description="Edit details, screenshots and the case study."
+        problem={problem}
+        back={{ href: "/admin/projects", label: "Projects" }}
+      />
       <ProjectEditor key={project.id} project={project} aiEnabled={geminiConfigured()} />
     </>
   );

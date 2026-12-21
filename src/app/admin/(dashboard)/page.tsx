@@ -23,7 +23,7 @@ export default async function AdminHome() {
 
   return (
     <>
-      <PageHeader title="Overview" description="Edit any section; saving updates the live site immediately." problem={problem} />
+      <PageHeader title="Overview" description="Edit any section; saving updates the live site immediately." problem={problem} back={false} />
       <ul className="mb-10 flex flex-wrap gap-3">
         {checks.map((c) => (
           <li key={c.label} className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm ${c.ok ? "border-lime/40 text-lime" : "border-danger/40 text-danger"}`}>

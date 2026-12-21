@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
   const ref = typeof repo === "string" ? parseRepo(repo) : null;
   return (
     <>
-      <PageHeader title="New project" problem={problem} />
+      <PageHeader title="New project" problem={problem} back={{ href: "/admin/projects", label: "Projects" }} />
       <ProjectEditor
         project={null}
         aiEnabled={geminiConfigured()}
