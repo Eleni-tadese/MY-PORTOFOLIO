@@ -20,6 +20,7 @@ import { getAdminContent } from "./data";
 /* ----------------------------------- Types --------------------------------- */
 
 const changeSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("roles"), value: z.array(z.string().trim().min(1).max(80)).min(1).max(6) }),
   z.object({ type: z.literal("intro"), value: z.string().trim().min(1).max(600) }),
   z.object({ type: z.literal("focus"), value: z.array(z.string().trim().min(1).max(80)).min(1).max(6) }),
   z.object({ type: z.literal("services"), value: z.array(z.string().trim().min(1).max(80)).min(1).max(10) }),
@@ -50,10 +51,22 @@ export type Suggestion = {
   change: Change;
 };
 
+/** What the scan found, shown before the suggestions so they make sense. */
+export type Overview = {
+  /** Technology → number of scanned repositories using it, most used first. */
+  technologies: [string, number][];
+  recent: { name: string; updated: string; stack: string[] }[];
+  /** Repositories that are not in the portfolio yet. */
+  newRepos: { fullName: string; description: string; language: string | null }[];
+  /** Plain notes from the AI on how the activity compares with the profile. */
+  observations: string[];
+};
+
 export type ScanResult =
   | {
       ok: true;
       suggestions: Suggestion[];
+      overview: Overview;
       scanned: { repos: number; projects: number };
       ai: { status: "used" | "not-configured" | "failed"; message?: string };
     }
@@ -73,7 +86,8 @@ export async function scanForSuggestions(): Promise<ScanResult> {
     // Own, non-fork, non-archived repositories, most recently pushed first.
     // Without a token GitHub allows 60 requests an hour, so scan fewer.
     const limit = process.env.GITHUB_TOKEN ? 20 : 8;
-    const repos = (await listRepos(username)).filter((r) => !r.fork && !r.archived).slice(0, limit);
+    const mine = (await listRepos(username)).filter((r) => !r.fork && !r.archived);
+    const repos = mine.slice(0, limit);
     const stacks = await Promise.all(repos.map((r) => detectStack(r)));
     const stackOf = new Map(repos.map((r, i) => [r.fullName.toLowerCase(), stacks[i]]));
 
@@ -126,11 +140,25 @@ export async function scanForSuggestions(): Promise<ScanResult> {
       });
     }
 
-    /* Wording: bio, focus, services and experience summaries. */
+    const inPortfolio = new Set(
+      content.projects.map((p) => (p.code ? parseRepo(p.code) : null)).filter(Boolean).map((r) => `${r!.owner}/${r!.repo}`.toLowerCase())
+    );
+    const overview: Overview = {
+      technologies: [...usedIn.entries()].map(([s, w]) => [s, w.length] as [string, number]).sort((a, b) => b[1] - a[1]).slice(0, 14),
+      recent: repos.slice(0, 6).map((r, i) => ({ name: r.name, updated: r.pushedAt?.slice(0, 10) ?? "", stack: stacks[i] })),
+      newRepos: mine
+        .filter((r) => !inPortfolio.has(r.fullName.toLowerCase()))
+        .slice(0, 8)
+        .map((r) => ({ fullName: r.fullName, description: r.description, language: r.language })),
+      observations: [],
+    };
+
+    /* Wording: roles, bio, focus, services and experience summaries. */
     let ai: Extract<ScanResult, { ok: true }>["ai"] = { status: "not-configured" };
     if (geminiConfigured()) {
       try {
         const review = await reviewProfile({
+          roles: content.profile.roles,
           intro: content.profile.intro,
           focus: content.profile.focus,
           services: content.profile.services,
@@ -144,6 +172,20 @@ export async function scanForSuggestions(): Promise<ScanResult> {
           stackCounts: [...usedIn.entries()].map(([s, w]) => [s, w.length] as [string, number]).sort((a, b) => b[1] - a[1]),
         });
         ai = { status: "used" };
+        overview.observations = review.observations;
+
+        if (review.roles?.value.length && !same(review.roles.value, content.profile.roles)) {
+          suggestions.push({
+            id: "roles",
+            section: "Bio",
+            title: "Update your roles (under your name)",
+            current: content.profile.roles.join(", "),
+            proposed: review.roles.value.join(", "),
+            reason: review.roles.reason,
+            source: "ai",
+            change: { type: "roles", value: review.roles.value },
+          });
+        }
 
         if (review.intro?.value && review.intro.value !== content.profile.intro.trim()) {
           suggestions.push({
@@ -201,7 +243,7 @@ export async function scanForSuggestions(): Promise<ScanResult> {
       }
     }
 
-    return { ok: true, suggestions, scanned: { repos: repos.length, projects: projectsScanned }, ai };
+    return { ok: true, suggestions, overview, scanned: { repos: repos.length, projects: projectsScanned }, ai };
   } catch (err) {
     if (err instanceof GithubError) return { ok: false, error: err.message };
     console.error("[admin] github review failed:", err);
@@ -255,10 +297,11 @@ export async function applySuggestions(
   };
 
   /* Bio */
-  const bio = changes.filter((c) => c.type === "intro" || c.type === "focus" || c.type === "services");
+  const bio = changes.filter((c) => c.type === "roles" || c.type === "intro" || c.type === "focus" || c.type === "services");
   if (bio.length) {
     const profile = { ...content.profile };
     for (const c of bio) {
+      if (c.type === "roles") profile.roles = c.value;
       if (c.type === "intro") profile.intro = c.value;
       if (c.type === "focus") profile.focus = c.value;
       if (c.type === "services") profile.services = c.value;

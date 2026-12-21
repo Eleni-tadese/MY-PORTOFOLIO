@@ -12,7 +12,7 @@ export default async function Page() {
     <>
       <PageHeader
         title="Review from GitHub"
-        description="Scan your GitHub and get suggested updates for skills, project tech tags, your bio and experience wording. Tick what you agree with and apply it."
+        description="A guided check of your whole profile against your GitHub activity: skills, projects, bio and experience, one step at a time. You approve every change."
         problem={problem}
       />
       <Suggestions aiEnabled={geminiConfigured()} />

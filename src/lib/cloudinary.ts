@@ -47,13 +47,17 @@ export function signUpload(kind: UploadKind) {
 
 /**
  * Store an image that lives at another address (used for captured screenshots).
- * Cloudinary fetches it itself and keeps it as WebP in the images folder.
+ * Cloudinary fetches it itself. It is kept as JPEG because a full-page capture
+ * can be taller than WebP allows; the parts shown on the site are delivered as
+ * WebP through the URL (see `cropUrl` in ScreenshotCapture).
  */
-export async function uploadRemoteImage(url: string): Promise<{ url: string; publicId: string }> {
+export async function uploadRemoteImage(
+  url: string
+): Promise<{ url: string; publicId: string; width: number; height: number }> {
   configure();
   const { folder } = FOLDERS.image;
-  const result = await cloudinary.uploader.upload(url, { folder, resource_type: "image", format: "webp" });
-  return { url: result.secure_url, publicId: result.public_id };
+  const result = await cloudinary.uploader.upload(url, { folder, resource_type: "image", format: "jpg" });
+  return { url: result.secure_url, publicId: result.public_id, width: result.width, height: result.height };
 }
 
 /** Best-effort delete of assets that are no longer referenced. */

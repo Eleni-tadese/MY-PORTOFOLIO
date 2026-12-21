@@ -217,6 +217,54 @@ body {
   }
 }
 
+/* ---- Cursor diamond: follows the mouse (position in --cx / --cy) ---- */
+/* A diamond-shaped window that lights the dot field under the pointer. */
+.cursor-field {
+  --cx: -999px;
+  --cy: -999px;
+  --r: 120px;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out-quint);
+  background-image: radial-gradient(circle, var(--color-lime) 1.3px, transparent 2px);
+  background-size: 24px 24px;
+  background-position: 0 var(--sy, 0px);
+  clip-path: polygon(
+    var(--cx) calc(var(--cy) - var(--r)),
+    calc(var(--cx) + var(--r)) var(--cy),
+    var(--cx) calc(var(--cy) + var(--r)),
+    calc(var(--cx) - var(--r)) var(--cy)
+  );
+  /* Brightest at the pointer, fading toward the diamond's points. */
+  -webkit-mask-image: radial-gradient(circle var(--r) at var(--cx) var(--cy), #000 0, transparent 100%);
+  mask-image: radial-gradient(circle var(--r) at var(--cx) var(--cy), #000 0, transparent 100%);
+}
+.cursor-field[data-on] {
+  opacity: 1;
+}
+/* A small outlined diamond that trails the pointer slightly. */
+.cursor-mark {
+  --cx: -999px;
+  --cy: -999px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 56;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid var(--color-lime);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-lime) 45%, transparent);
+  transform: translate(calc(var(--cx) + 10px), calc(var(--cy) + 10px)) rotate(45deg);
+  transition: transform 0.18s var(--ease-out-quint), opacity 0.3s var(--ease-out-quint);
+}
+.cursor-mark[data-on] {
+  opacity: 0.9;
+}
+
 /* ---- Cards: hairline that firms up on hover + faint cursor spotlight ---- */
 .glow-card {
   position: relative;

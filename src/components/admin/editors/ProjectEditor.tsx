@@ -234,6 +234,8 @@ export default function ProjectEditor({
             liveUrl={draft.live}
             onCaptured={(shot) =>
               setDraft((d) => {
+                // The same part added twice would only duplicate an image.
+                if (d.images.some((i) => i.src === shot.url)) return d;
                 // "/login" → "login page"; the site root → "home page".
                 const path = (() => {
                   try {
@@ -243,10 +245,8 @@ export default function ProjectEditor({
                   }
                 })();
                 const name = path ? `${path.split("/").pop()!.replace(/[-_]+/g, " ")} page` : "home page";
-                return {
-                  ...d,
-                  images: [...d.images, { src: shot.url, alt: `${d.title || "Project"} ${name}`, publicId: shot.publicId }],
-                };
+                const alt = `${d.title || "Project"} ${name}${shot.part > 1 ? `, part ${shot.part}` : ""}`;
+                return { ...d, images: [...d.images, { src: shot.url, alt, publicId: shot.publicId }] };
               })
             }
           />
