@@ -52,6 +52,42 @@ export async function summariseProfile(context: string): Promise<ProfileSummary>
   return { ...parsed.data, numbers: parsed.data.numbers.filter((n) => numbersGrounded(n, context)) };
 }
 
+/* ------------------------- Prepare from the job post ----------------------- */
+
+const prepareSchema = z.object({
+  company: cut(120).default(""),
+  role: cut(160).default(""),
+  recipient: cut(120).default(""),
+  motivation: cut(700).default(""),
+  emphasise: cut(500).default(""),
+  salary: cut(300).default(""),
+  availability: cut(300).default(""),
+  fields: list(12, 300).default([]),
+});
+export type Preparation = z.infer<typeof prepareSchema>;
+
+const PREPARE_SYSTEM = `You help a software developer prepare a job application. You are given their PROFILE (including their own notes) and a JOB POST. Draft the details of the application for them to edit before the letter is written.
+
+${HOUSE_RULES}
+
+Return one JSON object with exactly these keys:
+- "company": the employer's name exactly as the job post gives it, or "" if it does not.
+- "role": the job title exactly as the job post gives it, or "".
+- "recipient": the name of the person applications should be addressed to, only if the job post names one; otherwise "".
+- "motivation": two or three sentences, in the first person, on why this role suits the applicant: connect what the job post says the work is to what the profile shows they have done or say they want next. No flattery of the company.
+- "emphasise": the two or three things from the profile most worth stressing for this job, as one short line (e.g. "Finot's 639 tests; FastAPI work on Job Match Tracker; AI code evaluation at AfterQuery").
+- "salary": if the applicant's notes give a salary expectation, restate it in one sentence suited to this post (its currency and period if the notes cover them). If the notes give none, write one sentence with no number, such as "Open to a salary in line with the role and your range."
+- "availability": if the notes say when the applicant can start, restate it in one sentence. If not, write "" (do not guess a date).
+- "fields": questions or items the job post explicitly asks applicants to answer or include in their application (e.g. "Tell us about a project you are proud of", "Link to your GitHub"), each as one line. Empty array if the post asks for none.`;
+
+export async function prepareApplication(context: string, jobPost: string): Promise<Preparation> {
+  const parsed = prepareSchema.safeParse(
+    await generateJson(PREPARE_SYSTEM, `PROFILE\n${context}\n\nJOB POST\n"""\n${jobPost.slice(0, 12_000)}\n"""`)
+  );
+  if (!parsed.success) throw new GeminiError("Gemini's answer did not have the expected fields. Try again.");
+  return parsed.data;
+}
+
 /* ---------------------------- Application letter --------------------------- */
 
 export type ApplicationInput = {
@@ -62,6 +98,11 @@ export type ApplicationInput = {
   tone: "professional" | "warm" | "direct";
   length: "short" | "standard";
   emphasise: string;
+  /** Why this role, in the applicant's words (drafted by the AI, edited by them). */
+  motivation: string;
+  /** Salary line and start date for this application; empty = do not state one. */
+  salary: string;
+  availability: string;
   /** Questions or fields from the application form, one each. */
   fields: string[];
 };
@@ -106,6 +147,10 @@ export async function writeApplication(context: string, input: ApplicationInput)
     `Tone: ${input.tone}`,
     `Length: ${input.length}`,
     `The applicant asked to emphasise: ${input.emphasise || "(nothing in particular)"}`,
+    `THE APPLICANT'S OWN DETAILS FOR THIS APPLICATION (written or approved by them; treat as facts and prefer them over anything else)`,
+    `Why they want this role: ${input.motivation || "(not given)"}`,
+    `Salary expectation: ${input.salary || "(not given — do not state a number)"}`,
+    `When they can start: ${input.availability || "(not given)"}`,
     input.fields.length ? `FORM FIELDS TO ANSWER\n${input.fields.map((f, i) => `${i + 1}. ${f}`).join("\n")}` : "FORM FIELDS TO ANSWER\n(none)",
   ].join("\n\n");
   const parsed = applicationSchema.safeParse(await generateJson(APPLICATION_SYSTEM, user));

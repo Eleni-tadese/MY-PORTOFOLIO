@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Copy, FileText, Save, Sparkles } from "lucide-react";
-import { saveNotes, summariseMyProfile, writeMyApplication } from "@/app/admin/career-actions";
+import { Check, Copy, FileText, Save, Sparkles, Wand2 } from "lucide-react";
+import { prepareMyApplication, saveNotes, summariseMyProfile, writeMyApplication } from "@/app/admin/career-actions";
 import type { CareerSources } from "@/lib/career";
 import type { Application, ProfileSummary } from "@/lib/letter";
+import { FIELD_MAX, NOTE_FIELDS, type AiNotes } from "@/lib/note-fields";
 import { FieldGroup, TextArea, TextField } from "./fields";
 
 const pill =
@@ -47,19 +48,20 @@ function Sources({ sources }: { sources: CareerSources }) {
   return <p className="text-xs text-subtle">Written from: {parts.join(" · ")}.</p>;
 }
 
-export default function ApplicationWriter({ initialNotes, aiEnabled }: { initialNotes: string; aiEnabled: boolean }) {
+export default function ApplicationWriter({ initialNotes, aiEnabled }: { initialNotes: AiNotes; aiEnabled: boolean }) {
   /* ---- Notes ---- */
   const [notes, setNotes] = useState(initialNotes);
-  const [savedNotes, setSavedNotes] = useState(initialNotes);
+  const [savedNotes, setSavedNotes] = useState(JSON.stringify(initialNotes));
   const [notesMsg, setNotesMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [savingNotes, startSaveNotes] = useTransition();
-  const notesDirty = notes !== savedNotes;
+  const notesDirty = JSON.stringify(notes) !== savedNotes;
+  const filled = NOTE_FIELDS.filter((f) => notes[f.key].trim()).length;
 
   const storeNotes = () =>
     startSaveNotes(async () => {
       const r = await saveNotes(notes);
       if (r.ok) {
-        setSavedNotes(notes);
+        setSavedNotes(JSON.stringify(notes));
         setNotesMsg({ ok: true, text: "Saved. The AI will use these from now on." });
       } else setNotesMsg({ ok: false, text: r.error });
     });
@@ -85,6 +87,9 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
     tone: "professional" as "professional" | "warm" | "direct",
     length: "standard" as "short" | "standard",
     emphasise: "",
+    motivation: "",
+    salary: "",
+    availability: "",
     fields: "",
   });
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
@@ -92,6 +97,34 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
   const [letter, setLetter] = useState("");
   const [error, setError] = useState("");
   const [writing, startWriting] = useTransition();
+
+  /* Step 1: let the AI read the post and draft the details, to edit before writing. */
+  const [prepError, setPrepError] = useState("");
+  const [prepared, setPrepared] = useState(false);
+  const [preparing, startPreparing] = useTransition();
+  const prepare = () =>
+    startPreparing(async () => {
+      setPrepError("");
+      const r = await prepareMyApplication(form.jobPost);
+      if (!r.ok) {
+        setPrepError(r.error);
+        return;
+      }
+      const d = r.preparation;
+      // Fill every detail from the draft; anything already typed for this post is replaced.
+      setForm((f) => ({
+        ...f,
+        company: d.company,
+        role: d.role,
+        recipient: d.recipient,
+        motivation: d.motivation,
+        emphasise: d.emphasise,
+        salary: d.salary,
+        availability: d.availability,
+        fields: d.fields.join("\n"),
+      }));
+      setPrepared(true);
+    });
 
   const write = () =>
     startWriting(async () => {
@@ -116,14 +149,26 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
       {/* ---------------------------------- Notes --------------------------------- */}
       <FieldGroup
         title="Your notes for the AI"
-        description="The AI reads your portfolio, GitHub, Codeforces and LeetCode by itself. It cannot read LinkedIn, so paste anything from there (your About text, roles, recommendations) and anything else that is not online: achievements, what you want next, salary expectation, notice period, visa status. Private: never shown on your site."
+        description="The AI reads your portfolio, GitHub, Codeforces and LeetCode by itself. These boxes are for what it cannot read or know. Every box is optional: fill only what you want it to use. Private — never shown on your site."
       >
-        <TextArea label="Notes" rows={7} value={notes} onChange={setNotes} placeholder="Paste your LinkedIn About section here, and add anything else the AI should know about you." />
+        {NOTE_FIELDS.map((f) => (
+          <TextArea
+            key={f.key}
+            label={f.label}
+            hint={f.hint}
+            rows={f.rows}
+            placeholder={f.placeholder}
+            value={notes[f.key]}
+            onChange={(v) => setNotes((n) => ({ ...n, [f.key]: v.slice(0, FIELD_MAX) }))}
+          />
+        ))}
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={storeNotes} disabled={!notesDirty || savingNotes} className={quiet}>
             <Save size={15} aria-hidden /> {savingNotes ? "Saving…" : "Save notes"}
           </button>
-          <span className="text-xs text-subtle">{notes.length.toLocaleString("en")} / 8,000 characters</span>
+          <span className="text-xs text-subtle">
+            {filled} of {NOTE_FIELDS.length} boxes filled
+          </span>
           {notesMsg && (
             <span role="status" className={`text-xs ${notesMsg.ok ? "text-lime" : "text-danger"}`}>
               {notesMsg.text}
@@ -199,16 +244,37 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
         description="Paste a job post. The AI writes a letter matched to it from your real profile, and answers the fields the application form asks for. The job post and your profile are sent to Google's Gemini; nothing is saved here."
       >
         <TextArea
-          label="Job post"
+          label="1. Job post"
           hint="Copy the whole post: title, company, responsibilities and requirements."
           rows={9}
+          placeholder={"e.g. Junior Full-Stack Developer — Acme Health (remote)\n\nWe are looking for a developer to build features across our React frontend and Python backend…\n\nRequirements:\n- React and TypeScript\n- REST APIs in Python\n- PostgreSQL"}
           value={form.jobPost}
           onChange={(jobPost) => set({ jobPost })}
         />
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={prepare} disabled={preparing || !aiEnabled || form.jobPost.trim().length < 40} className={quiet}>
+            <Wand2 size={15} aria-hidden /> {preparing ? "Reading the post…" : prepared ? "Draft the details again" : "Draft the details from this post"}
+          </button>
+          <p className="text-xs text-subtle">
+            Fills the boxes below from the post and your profile, as a starting point for you to edit. You can also skip this and type them yourself.
+          </p>
+        </div>
+        {prepError && (
+          <p role="alert" className="text-sm text-danger">
+            {prepError}
+          </p>
+        )}
+        {prepared && (
+          <p role="status" className="text-sm text-lime">
+            Drafted. Check and edit the boxes below, then write the application.
+          </p>
+        )}
+
+        <p className="text-sm font-medium text-fg">2. Details for this application (all optional)</p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Company" hint="Optional — taken from the post if empty" value={form.company} onChange={(company) => set({ company })} />
-          <TextField label="Role" hint="Optional — taken from the post if empty" value={form.role} onChange={(role) => set({ role })} />
-          <TextField label="Addressed to" hint="Optional — e.g. Ms. Almaz Bekele" value={form.recipient} onChange={(recipient) => set({ recipient })} />
+          <TextField label="Company" placeholder="e.g. Acme Health" value={form.company} onChange={(company) => set({ company })} />
+          <TextField label="Role" placeholder="e.g. Junior Full-Stack Developer" value={form.role} onChange={(role) => set({ role })} />
+          <TextField label="Addressed to" placeholder="e.g. Ms. Almaz Bekele" value={form.recipient} onChange={(recipient) => set({ recipient })} />
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="letter-tone" className="text-sm font-medium text-fg">
@@ -232,21 +298,45 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
           </div>
         </div>
         <TextArea
-          label="Fields the application asks for"
-          hint="Optional. One question or field per line, copied from the form — e.g. “Why do you want to work here?” or “Describe a project you are proud of”."
-          rows={4}
-          value={form.fields}
-          onChange={(fields) => set({ fields })}
+          label="Why this role"
+          hint="In your own words; the letter is built around it."
+          rows={3}
+          placeholder="e.g. The role combines the React and Python work I did on Finot with a product used by real clinics, which is the kind of team I want to join next."
+          value={form.motivation}
+          onChange={(motivation) => set({ motivation })}
         />
         <TextField
-          label="Anything to emphasise"
-          hint="Optional — e.g. my hackathon result, or that I can start immediately"
+          label="What to emphasise"
+          placeholder="e.g. Finot's 639 tests; FastAPI work on Job Match Tracker; AI code evaluation at AfterQuery"
           value={form.emphasise}
           onChange={(emphasise) => set({ emphasise })}
         />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            label="Salary expectation"
+            hint="Empty = the letter states no number"
+            placeholder="e.g. USD 1,200–1,500 a month, negotiable"
+            value={form.salary}
+            onChange={(salary) => set({ salary })}
+          />
+          <TextField
+            label="When you can start"
+            placeholder="e.g. Two weeks after an offer"
+            value={form.availability}
+            onChange={(availability) => set({ availability })}
+          />
+        </div>
+        <TextArea
+          label="Fields the application asks for"
+          hint="One question or field per line, copied from the form."
+          rows={4}
+          placeholder={"e.g. Why do you want to work here?\nDescribe a project you are proud of.\nLink to your GitHub"}
+          value={form.fields}
+          onChange={(fields) => set({ fields })}
+        />
         <div>
           <button type="button" onClick={write} disabled={writing || !aiEnabled || form.jobPost.trim().length < 40} className={primary}>
-            <FileText size={15} aria-hidden /> {writing ? "Writing your application…" : result ? "Write it again" : "Write my application"}
+            <FileText size={15} aria-hidden /> {writing ? "Writing your application…" : result ? "Write it again" : "3. Write my application"}
           </button>
         </div>
         {error && (

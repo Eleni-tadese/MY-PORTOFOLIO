@@ -4,11 +4,19 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, hasDatabase } from "@/db";
 import { siteSettings } from "@/db/schema";
-import { readAiNotes } from "@/lib/ai-notes";
+import { readAiNotes, readNotesFields } from "@/lib/ai-notes";
+import { FIELD_MAX, NOTE_FIELDS, type AiNotes, type NoteKey } from "@/lib/note-fields";
 import { requireAdmin } from "@/lib/auth";
 import { buildCareerContext, type CareerSources } from "@/lib/career";
 import { GeminiError, geminiConfigured } from "@/lib/gemini";
-import { summariseProfile, writeApplication, type Application, type ProfileSummary } from "@/lib/letter";
+import {
+  prepareApplication,
+  summariseProfile,
+  writeApplication,
+  type Application,
+  type Preparation,
+  type ProfileSummary,
+} from "@/lib/letter";
 import { getAdminContent } from "./data";
 
 /**
@@ -17,21 +25,25 @@ import { getAdminContent } from "./data";
  * site; letters and summaries are returned to the page and not stored.
  */
 
-const NOTES_MAX = 8000;
-
-export async function getNotes(): Promise<string> {
+export async function getNotes(): Promise<AiNotes> {
   await requireAdmin();
-  return readAiNotes();
+  return readNotesFields();
 }
 
-export async function saveNotes(input: string): Promise<{ ok: true } | { ok: false; error: string }> {
+const notesInput = z.object(
+  Object.fromEntries(NOTE_FIELDS.map((f) => [f.key, z.string().max(FIELD_MAX)])) as Record<NoteKey, z.ZodString>
+);
+
+export async function saveNotes(input: unknown): Promise<{ ok: true } | { ok: false; error: string }> {
   await requireAdmin();
-  if (typeof input !== "string" || input.length > NOTES_MAX) {
-    return { ok: false, error: `Notes can be at most ${NOTES_MAX.toLocaleString("en")} characters.` };
+  const parsed = notesInput.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: `Each box can hold at most ${FIELD_MAX.toLocaleString("en")} characters.` };
   }
   if (!hasDatabase()) return { ok: false, error: "DATABASE_URL is not set, so notes cannot be saved." };
   try {
-    await getDb().update(siteSettings).set({ aiNotes: input.trim() }).where(eq(siteSettings.id, 1));
+    const trimmed = Object.fromEntries(Object.entries(parsed.data).map(([k, v]) => [k, v.trim()]));
+    await getDb().update(siteSettings).set({ aiNotes: JSON.stringify(trimmed) }).where(eq(siteSettings.id, 1));
     return { ok: true };
   } catch (err) {
     console.error("[admin] could not save AI notes:", err);
@@ -67,8 +79,29 @@ const applicationInput = z.object({
   tone: z.enum(["professional", "warm", "direct"]),
   length: z.enum(["short", "standard"]),
   emphasise: z.string().trim().max(500),
+  motivation: z.string().trim().max(700),
+  salary: z.string().trim().max(300),
+  availability: z.string().trim().max(300),
   fields: z.array(z.string().trim().max(300)).max(20).transform((a) => a.filter(Boolean)),
 });
+
+/** Reads the job post and drafts the application's details for the owner to edit. */
+export async function prepareMyApplication(
+  jobPost: unknown
+): Promise<{ ok: true; preparation: Preparation } | { ok: false; error: string }> {
+  await requireAdmin();
+  if (!geminiConfigured()) return { ok: false, error: "AI is not set up: add GEMINI_API_KEY." };
+  if (typeof jobPost !== "string" || jobPost.trim().length < 40 || jobPost.length > 20_000) {
+    return { ok: false, error: "Paste the job post first (at least a few lines)." };
+  }
+  try {
+    const { content } = await getAdminContent();
+    const { text } = await buildCareerContext(content, await readAiNotes());
+    return { ok: true, preparation: await prepareApplication(text, jobPost) };
+  } catch (err) {
+    return { ok: false, error: aiProblem(err, "The details could not be drafted. Try again.") };
+  }
+}
 
 export async function writeMyApplication(
   input: unknown
