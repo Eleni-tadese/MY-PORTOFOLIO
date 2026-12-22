@@ -17,6 +17,8 @@ export type ReviewInput = {
   repos: { name: string; description: string; stack: string[]; updated: string }[];
   /** Skill → number of scanned repositories using it, most used first. */
   stackCounts: [string, number][];
+  /** Other evidence as plain lines: Codeforces and LeetCode numbers, the owner's own notes. */
+  extra: string[];
 };
 
 const proposal = <T extends z.ZodTypeAny>(value: T) =>
@@ -45,7 +47,7 @@ const reviewSchema = z.object({
 
 export type ProfileReview = z.infer<typeof reviewSchema>;
 
-const SYSTEM = `You review the written profile on a software developer's portfolio against evidence from their GitHub repositories, and propose improvements only where the evidence supports them.
+const SYSTEM = `You review the written profile on a software developer's portfolio against evidence from their GitHub repositories, their competitive-programming profiles and their own notes, and propose improvements only where the evidence supports them.
 
 Rules:
 - Compare each part of the profile with the evidence. Propose a change when the evidence shows the current text is outdated, incomplete, vague, or leaves out something the owner clearly does a lot of. If a part is already accurate and specific, return null for it; do not reword text only to make it different.
@@ -84,10 +86,13 @@ function material(input: ReviewInput) {
       .join("\n")}`,
     `GITHUB EVIDENCE`,
     `Technologies by number of repositories using them: ${input.stackCounts.map(([s, n]) => `${s} (${n})`).join(", ") || "(none detected)"}`,
+    input.extra.length ? `OTHER EVIDENCE (also facts about the owner)\n${input.extra.join("\n")}` : "",
     `Recent repositories:\n${input.repos
       .map((r) => `- ${r.name} (updated ${r.updated}): ${r.description || "no description"} — ${r.stack.join(", ") || "stack not detected"}`)
       .join("\n")}`,
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 /** Added when the owner presses "Suggest with AI" on a page: they want alternatives to consider. */

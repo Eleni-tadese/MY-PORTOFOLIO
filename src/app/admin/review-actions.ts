@@ -2,7 +2,9 @@
 
 import { z } from "zod";
 import type { Project } from "@/content/types";
+import { readAiNotes } from "@/lib/ai-notes";
 import { requireAdmin } from "@/lib/auth";
+import { codeforcesHandle, fetchCodeforces, fetchLeetcode, leetcodeUsername } from "@/lib/coding-profiles";
 import { GeminiError, geminiConfigured } from "@/lib/gemini";
 import { GithubError, detectStack, getRepo, listRepos, parseRepo, usernameFromProfile } from "@/lib/github";
 import { reviewProfile } from "@/lib/site-review";
@@ -168,7 +170,22 @@ export async function scanForSuggestions(options: { always?: boolean } = {}): Pr
     let ai: Extract<ScanResult, { ok: true }>["ai"] = { status: "not-configured" };
     if (geminiConfigured()) {
       try {
+        // Beyond GitHub: competitive-programming numbers and the owner's own notes.
+        const cfHandle = codeforcesHandle(content.socials.codeforces);
+        const lcUser = leetcodeUsername(content.socials.leetcode);
+        const [cf, lc, notes] = await Promise.all([
+          cfHandle ? fetchCodeforces(cfHandle) : null,
+          lcUser ? fetchLeetcode(lcUser) : null,
+          readAiNotes(),
+        ]);
+        const extra = [
+          cf ? `Codeforces: ${cf.solved} problems solved, ${cf.contests} rated contests${cf.rating ? `, rating ${cf.rating} (max ${cf.maxRating})` : ", not rated yet"}.` : "",
+          lc ? `LeetCode: ${lc.solved} problems solved (${lc.easy} easy, ${lc.medium} medium, ${lc.hard} hard).` : "",
+          notes.trim() ? `The owner's own notes:\n${notes.trim().slice(0, 6000)}` : "",
+        ].filter(Boolean);
+
         const review = await reviewProfile({
+          extra,
           roles: content.profile.roles,
           intro: content.profile.intro,
           focus: content.profile.focus,

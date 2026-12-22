@@ -37,6 +37,8 @@ export const siteSettings = pgTable(
     leetcodeUrl: text("leetcode_url"),
     codeforcesUrl: text("codeforces_url"),
     upworkUrl: text("upwork_url"),
+    /** Private notes for the AI tools (e.g. pasted LinkedIn text). Never shown on the site. */
+    aiNotes: text("ai_notes").notNull().default(""),
     updatedAt: updatedAt(),
   },
   (t) => [check("site_settings_singleton", sql`${t.id} = 1`)]
