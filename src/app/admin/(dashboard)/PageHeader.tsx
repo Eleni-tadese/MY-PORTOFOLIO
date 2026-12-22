@@ -18,20 +18,20 @@ export default function PageHeader({
   back?: { href: string; label: string } | false;
 }) {
   return (
-    <header className="mb-8">
+    <header className="mb-8 border-b border-border pb-8">
       {back && (
         <Link
           href={back.href}
-          className="group mb-4 inline-flex items-center gap-2 rounded-full border border-border-strong py-1.5 pl-3 pr-4 text-sm text-muted transition-colors hover:border-lime hover:text-lime"
+          className="eyebrow group mb-5 inline-flex items-center gap-2 text-muted transition-colors hover:text-lime"
         >
-          <ArrowLeft size={15} aria-hidden className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+          <ArrowLeft size={14} aria-hidden className="transition-transform duration-200 group-hover:-translate-x-0.5" />
           Back to {back.label}
         </Link>
       )}
-      <h1 className="display text-5xl">{title}</h1>
-      {description && <p className="mt-2 max-w-2xl text-muted">{description}</p>}
+      <h1 className="display text-4xl sm:text-5xl">{title}</h1>
+      {description && <p className="mt-3 max-w-2xl text-base text-muted">{description}</p>}
       {problem && (
-        <p role="alert" className="mt-4 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="mt-5 border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           {problem}
         </p>
       )}

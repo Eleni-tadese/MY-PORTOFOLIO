@@ -1,6 +1,6 @@
 "use server";
 
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { getDb, hasDatabase } from "@/db";
 import { contactMessages } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
@@ -62,5 +62,17 @@ export async function deleteMessage(id: number): Promise<Result> {
   } catch (err) {
     console.error("[admin] could not delete message:", err);
     return { ok: false, error: "Could not delete the message." };
+  }
+}
+
+/** How many messages are unread (0 if the inbox cannot be read). */
+export async function countUnreadMessages(): Promise<number> {
+  await requireAdmin();
+  if (!hasDatabase()) return 0;
+  try {
+    const [row] = await getDb().select({ n: sql<number>`count(*)::int` }).from(contactMessages).where(eq(contactMessages.read, false));
+    return row?.n ?? 0;
+  } catch {
+    return 0;
   }
 }

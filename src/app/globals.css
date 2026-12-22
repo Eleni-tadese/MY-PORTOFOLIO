@@ -94,6 +94,15 @@ html[data-accent="coral"] { --color-lime: var(--a-coral); }
 html[data-accent="sky"] { --color-lime: var(--a-sky); }
 html[data-accent="violet"] { --color-lime: var(--a-violet); }
 
+/* Hover shade of the accent and the text colour on an accent fill follow the
+   chosen accent and theme (the admin uses both). */
+:root {
+  --color-lime-soft: color-mix(in srgb, var(--color-lime) 82%, var(--color-fg));
+}
+html[data-theme="light"] {
+  --color-on-lime: #e3e2df;
+}
+
 /* Colours cross-fade when the theme or accent is switched (class is added briefly). */
 html.theme-switching,
 html.theme-switching * {

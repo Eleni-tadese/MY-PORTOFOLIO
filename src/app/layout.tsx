@@ -15,8 +15,8 @@ const body = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-// Dark is the default. The admin always stays dark.
-const themeScript = `try{if(!location.pathname.startsWith("/admin")){var d=document.documentElement,a=localStorage.getItem("accent");if(localStorage.getItem("theme")==="light")d.dataset.theme="light";if(a&&a!=="lime")d.dataset.accent=a}}catch(e){}`;
+// Dark is the default. The same choice applies to the public site and the admin.
+const themeScript = `try{var d=document.documentElement,a=localStorage.getItem("accent");if(localStorage.getItem("theme")==="light")d.dataset.theme="light";if(a&&a!=="lime")d.dataset.accent=a}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "Eleni Tadese — Full-Stack Developer",

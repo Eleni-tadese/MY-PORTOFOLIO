@@ -36,7 +36,7 @@ export default function ProjectsList({ initial }: { initial: Project[] }) {
   };
 
   const iconBtn =
-    "flex h-9 w-9 items-center justify-center rounded-full border border-border-strong text-muted transition-colors hover:border-lime hover:text-lime disabled:opacity-30";
+    "flex h-9 w-9 items-center justify-center border border-border-strong text-muted transition-colors hover:border-lime hover:text-lime disabled:opacity-30";
 
   return (
     <div>
@@ -47,20 +47,20 @@ export default function ProjectsList({ initial }: { initial: Project[] }) {
         </p>
         <Link
           href="/admin/projects/new"
-          className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 text-sm font-medium text-on-lime hover:bg-lime-soft"
+          className="inline-flex items-center gap-2 btn btn-solid px-5 py-2.5 text-sm font-medium"
         >
           <Plus size={15} aria-hidden /> New project
         </Link>
       </div>
       {error && (
-        <p role="alert" className="mb-4 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="mb-4 border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error}
         </p>
       )}
       <ul className="space-y-3">
         {items.map((p, i) => (
-          <li key={p.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-surface p-4">
-            <div className="relative aspect-[16/10] w-28 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+          <li key={p.id} className="flex flex-wrap items-center gap-4 border border-border bg-surface p-4">
+            <div className="relative aspect-[16/10] w-28 shrink-0 overflow-hidden bg-surface-2">
               {p.images[0] ? (
                 <Image src={p.images[0].src} alt="" fill sizes="112px" className="object-cover object-top" />
               ) : (
@@ -111,7 +111,7 @@ export default function ProjectsList({ initial }: { initial: Project[] }) {
           </li>
         ))}
       </ul>
-      {items.length === 0 && <p className="rounded-2xl border border-dashed border-border-strong p-8 text-center text-sm text-subtle">No projects yet.</p>}
+      {items.length === 0 && <p className="border border-dashed border-border-strong p-8 text-center text-sm text-subtle">No projects yet.</p>}
     </div>
   );
 }

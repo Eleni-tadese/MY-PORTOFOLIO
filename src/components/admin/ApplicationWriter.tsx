@@ -15,8 +15,8 @@ import { FIELD_MAX, NOTE_FIELDS, type AiNotes } from "@/lib/note-fields";
 import { FieldGroup, TextArea, TextField } from "./fields";
 
 const pill =
-  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
-const primary = `${pill} bg-lime text-on-lime hover:bg-lime-soft`;
+  "inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
+const primary = `${pill} btn btn-solid`;
 const quiet = `${pill} border border-border-strong hover:border-lime hover:text-lime`;
 
 /** Small "Copy" button that confirms for a moment. */
@@ -34,7 +34,7 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
           // Clipboard blocked: the text is on screen to select by hand.
         }
       }}
-      className="inline-flex items-center gap-1.5 rounded-full border border-border-strong px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-lime hover:text-lime"
+      className="inline-flex items-center gap-1.5 border border-border-strong px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-lime hover:text-lime"
     >
       {done ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
       {done ? "Copied" : label}
@@ -179,12 +179,12 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
   const samePost = Boolean(result) && form.jobPost === readPost;
   const ownFilled = Object.values(own).filter((v) => v.trim()).length;
 
-  const select = "mt-2 w-full rounded-xl border border-border-strong bg-bg px-4 py-2.5 text-sm text-fg outline-none transition-colors focus:border-lime";
+  const select = "mt-2 w-full border border-border-strong bg-bg px-4 py-2.5 text-sm text-fg outline-none transition-colors focus:border-lime";
 
   return (
     <div className="max-w-4xl space-y-6">
       {!aiEnabled && (
-        <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           AI is not set up: add GEMINI_API_KEY to use these tools.
         </p>
       )}
@@ -236,7 +236,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
           </p>
         )}
         {summary && (
-          <div className="space-y-4 rounded-xl border border-border bg-bg p-4">
+          <div className="space-y-4 border border-border bg-bg p-4">
             <Sources sources={summary.sources} />
             <div>
               <p className="text-sm font-semibold">{summary.summary.headline}</p>
@@ -260,7 +260,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">Numbers you can quote</p>
                 <ul className="mt-2 flex flex-wrap gap-2">
                   {summary.summary.numbers.map((n) => (
-                    <li key={n} className="rounded-full border border-border px-3 py-1 text-xs text-muted">
+                    <li key={n} className="border border-border px-3 py-1 text-xs text-muted">
                       {n}
                     </li>
                   ))}
@@ -328,12 +328,12 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
         )}
 
         {result && (
-          <div className="space-y-5 rounded-xl border border-border bg-bg p-4" aria-live="polite">
+          <div className="space-y-5 border border-border bg-bg p-4" aria-live="polite">
             <Sources sources={result.sources} />
 
             {/* What only she can answer */}
             {needed.length > 0 && (
-              <div className="rounded-xl border border-lime/50 p-4">
+              <div className="border border-lime/50 p-4">
                 <p className="flex items-center gap-2 text-sm font-semibold">
                   <PencilLine size={15} className="text-lime" aria-hidden /> Only you can answer {needed.length === 1 ? "this" : "these"}
                 </p>
@@ -382,7 +382,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">Answers for the form</p>
                 <ul className="mt-2 space-y-3">
                   {answered.map((a) => (
-                    <li key={a.field} className="rounded-xl border border-border p-3.5">
+                    <li key={a.field} className="border border-border p-3.5">
                       <p className="text-sm font-semibold">{a.field}</p>
                       <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted">{a.answer}</p>
                       <div className="mt-3">
@@ -422,7 +422,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
             )}
 
             {/* What the AI took from the post: there to check or change, not to fill in. */}
-            <details className="rounded-xl border border-border p-4">
+            <details className="border border-border p-4">
               <summary className="cursor-pointer text-sm font-semibold">What the AI took from the post (open to check or change)</summary>
               <div className="mt-4 grid gap-4">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -494,7 +494,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
         )}
 
         {coaching && (
-          <div className="space-y-5 rounded-xl border border-border bg-bg p-4" aria-live="polite">
+          <div className="space-y-5 border border-border bg-bg p-4" aria-live="polite">
             <p className="flex items-center gap-2 text-sm font-semibold">
               <GraduationCap size={15} className="text-lime" aria-hidden /> Coaching for this post
             </p>
@@ -513,7 +513,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
             {coaching.fit.length > 0 && (
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">How your profile compares</p>
-                <ul className="mt-2 divide-y divide-border rounded-xl border border-border">
+                <ul className="mt-2 divide-y divide-border border border-border">
                   {coaching.fit.map((f) => (
                     <li key={f.requirement} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
                       <span className={`w-24 shrink-0 text-xs font-semibold ${LEVEL[f.level].tone}`}>{LEVEL[f.level].label}</span>
@@ -531,13 +531,13 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
             {coaching.modelLetter && (
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">Model letter — how an ideal applicant would write it</p>
-                <p className="mt-1 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
+                <p className="mt-1 border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
                   An example to learn from, not a letter to send. It is not based on your skills, and the AI has no record
                   of which real letters were accepted: this comes from what the post asks for and from general good
                   practice. The parts in [square brackets] are where an ideal applicant&apos;s evidence would go — only fill
                   them with things that are true for you.
                 </p>
-                <p className="mt-3 whitespace-pre-wrap rounded-xl border border-border p-4 text-sm leading-relaxed text-muted">
+                <p className="mt-3 whitespace-pre-wrap border border-border p-4 text-sm leading-relaxed text-muted">
                   {coaching.modelLetter}
                 </p>
                 <div className="mt-3">
@@ -563,7 +563,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
                 <p className="mt-1 text-xs text-subtle">Most important first. Time estimates are rough guesses.</p>
                 <ul className="mt-2 space-y-3">
                   {coaching.learn.map((l) => (
-                    <li key={l.skill} className="rounded-xl border border-border p-3.5">
+                    <li key={l.skill} className="border border-border p-3.5">
                       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-semibold">
                         {l.skill}
                         <span className={`text-xs font-medium ${l.priority === "must" ? "text-danger" : "text-subtle"}`}>

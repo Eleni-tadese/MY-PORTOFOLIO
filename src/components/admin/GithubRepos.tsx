@@ -24,7 +24,7 @@ export default function GithubRepos() {
   const hidden = result?.ok ? result.repos.length - result.repos.filter((r) => !r.fork && !r.archived).length : 0;
 
   return (
-    <section className="mt-10 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <section className="mt-10 border border-border bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold">New on GitHub</h2>
@@ -34,7 +34,7 @@ export default function GithubRepos() {
           type="button"
           onClick={check}
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-full border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
+          className="inline-flex items-center gap-2 border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
         >
           <GithubIcon size={15} />
           {pending ? "Checking…" : result ? "Check again" : "Check GitHub"}
@@ -55,7 +55,7 @@ export default function GithubRepos() {
             {repos.length === 0 ? (
               <p className="mt-3 text-sm text-muted">Nothing new to add.</p>
             ) : (
-              <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
+              <ul className="mt-4 divide-y divide-border border border-border">
                 {repos.map((r) => (
                   <li key={r.fullName} className="flex flex-wrap items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
@@ -72,7 +72,7 @@ export default function GithubRepos() {
                     </div>
                     <Link
                       href={`/admin/projects/new?repo=${encodeURIComponent(r.fullName)}`}
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-lime px-4 py-2 text-xs font-medium text-on-lime transition-colors hover:bg-lime-soft"
+                      className="inline-flex shrink-0 items-center gap-2 btn btn-solid px-4 py-2 text-xs font-medium"
                     >
                       <Download size={14} aria-hidden /> Import
                     </Link>

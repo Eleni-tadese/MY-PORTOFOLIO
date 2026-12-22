@@ -65,11 +65,11 @@ export default function SettingsEditor({
             <FieldGroup title="Profile photo">
               <div className="flex flex-wrap items-center gap-5">
                 {p.photo ? (
-                  <div className="relative h-28 w-24 overflow-hidden rounded-xl border border-border-strong">
+                  <div className="relative h-28 w-24 overflow-hidden border border-border-strong">
                     <Image src={p.photo} alt="" fill sizes="96px" className="object-cover" />
                   </div>
                 ) : (
-                  <div className="flex h-28 w-24 items-center justify-center rounded-xl border border-dashed border-border-strong text-xs text-subtle">
+                  <div className="flex h-28 w-24 items-center justify-center border border-dashed border-border-strong text-xs text-subtle">
                     No photo
                   </div>
                 )}

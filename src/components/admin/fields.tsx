@@ -5,7 +5,7 @@ import { useId } from "react";
 /** Controlled form fields for the admin, styled with the site tokens. */
 
 const inputClass =
-  "mt-2 w-full rounded-xl border bg-bg px-4 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-subtle focus:border-lime";
+  "mt-2 w-full border bg-bg px-4 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-subtle focus:border-lime";
 
 type Base = { label: string; hint?: string; error?: string; className?: string };
 
@@ -143,9 +143,9 @@ export function FieldGroup({
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <fieldset className="border border-border bg-surface p-5 sm:p-7">
       <legend className="sr-only">{title}</legend>
-      <h2 className="text-base font-semibold">{title}</h2>
+      <h2 className="display text-xl">{title}</h2>
       {description && <p className="mt-1 text-sm text-subtle">{description}</p>}
       <div className="mt-5 grid gap-5">{children}</div>
     </fieldset>

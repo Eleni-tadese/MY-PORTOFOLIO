@@ -24,7 +24,7 @@ const AI_NOTE: Record<Done["ai"]["status"], string> = {
 };
 
 const pill =
-  "inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
 
 /**
  * A guided review: scan GitHub once, then go section by section. In each step
@@ -90,14 +90,14 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
   /* ------------------------------ Before the scan ----------------------------- */
   if (!data) {
     return (
-      <section className="max-w-4xl rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      <section className="max-w-4xl border border-border bg-surface p-5 sm:p-6">
         <p className="max-w-2xl text-sm text-muted">
           Reads your recent repositories — languages, frameworks and tools found in the code — and compares them with
           your whole profile. Then it walks you through Skills, Projects, Bio and Experience one at a time. You approve
           each change; nothing is saved by the scan itself.
           {!aiEnabled && " Add GEMINI_API_KEY to also get AI notes and wording suggestions."}
         </p>
-        <button type="button" onClick={scan} disabled={scanning} className={`${pill} mt-5 bg-lime text-on-lime hover:bg-lime-soft`}>
+        <button type="button" onClick={scan} disabled={scanning} className={`${pill} mt-5 btn btn-solid`}>
           <GithubIcon size={15} />
           {scanning ? "Scanning GitHub…" : "Scan GitHub and start"}
         </button>
@@ -124,13 +124,13 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
                 type="button"
                 onClick={() => go(i)}
                 aria-current={i === step ? "step" : undefined}
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition-colors ${
+                className={`inline-flex items-center gap-2 border px-3.5 py-1.5 text-xs transition-colors ${
                   i === step ? "border-lime text-lime" : "border-border text-muted hover:border-border-strong hover:text-fg"
                 }`}
               >
                 <span className="tabular-nums text-subtle">{String(i + 1).padStart(2, "0")}</span>
                 {label}
-                {n > 0 && <span className="rounded-full bg-surface-2 px-1.5 tabular-nums text-fg">{n}</span>}
+                {n > 0 && <span className="bg-surface-2 px-1.5 tabular-nums text-fg">{n}</span>}
               </button>
             </li>
           );
@@ -140,7 +140,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
       {/* ---------------------------------- Overview --------------------------------- */}
       {step === 0 && (
         <section className="mt-6 space-y-6">
-          <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <div className="border border-border bg-surface p-5 sm:p-6">
             <h2 className="text-base font-semibold">What your GitHub shows</h2>
             <p className="mt-1 text-sm text-subtle">
               Scanned {data.scanned.repos} repositories and {data.scanned.projects} portfolio projects. {AI_NOTE[data.ai.status]}
@@ -151,7 +151,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
                 <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-subtle">Most used, by number of repositories</h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {data.overview.technologies.map(([name, n]) => (
-                    <li key={name} className="rounded-full border border-border px-3 py-1 text-xs text-muted">
+                    <li key={name} className="border border-border px-3 py-1 text-xs text-muted">
                       {name} <span className="tabular-nums text-fg">{n}</span>
                     </li>
                   ))}
@@ -161,7 +161,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
             {data.overview.recent.length > 0 && (
               <>
                 <h3 className="mt-5 text-xs font-semibold uppercase tracking-wide text-subtle">Recently updated</h3>
-                <ul className="mt-3 divide-y divide-border rounded-xl border border-border text-sm">
+                <ul className="mt-3 divide-y divide-border border border-border text-sm">
                   {data.overview.recent.map((r) => (
                     <li key={r.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-2.5">
                       <span className="font-medium">{r.name}</span>
@@ -176,7 +176,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
           </div>
 
           {data.overview.observations.length > 0 && (
-            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+            <div className="border border-border bg-surface p-5 sm:p-6">
               <h2 className="flex items-center gap-2 text-base font-semibold">
                 <Sparkles size={15} className="text-lime" aria-hidden /> What the AI noticed
               </h2>
@@ -192,7 +192,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
             <button type="button" onClick={scan} disabled={scanning} className={`${pill} border border-border-strong hover:border-lime hover:text-lime`}>
               <GithubIcon size={15} /> {scanning ? "Scanning…" : "Scan again"}
             </button>
-            <button type="button" onClick={() => go(1)} className={`${pill} bg-lime text-on-lime hover:bg-lime-soft`}>
+            <button type="button" onClick={() => go(1)} className={`${pill} btn btn-solid`}>
               Start with Skills <ArrowRight size={15} aria-hidden />
             </button>
           </div>
@@ -208,7 +208,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
           <p className="mt-1 text-sm text-subtle">{section.about}</p>
 
           {items.length === 0 ? (
-            <p className="mt-4 rounded-2xl border border-dashed border-border-strong p-6 text-center text-sm text-muted">
+            <p className="mt-4 border border-dashed border-border-strong p-6 text-center text-sm text-muted">
               {applied[section.key] ? `Done: ${applied[section.key]} applied.` : "Nothing to change here."}
             </p>
           ) : (
@@ -233,7 +233,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
                 {items.map((s) => (
                   <li key={s.id}>
                     <label
-                      className={`flex cursor-pointer items-start gap-4 rounded-2xl border bg-surface p-4 transition-colors sm:p-5 ${
+                      className={`flex cursor-pointer items-start gap-4 border bg-surface p-4 transition-colors sm:p-5 ${
                         picked.has(s.id) ? "border-lime" : "border-border hover:border-border-strong"
                       }`}
                     >
@@ -252,11 +252,11 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
                           </span>
                         </span>
                         <span className="mt-3 grid gap-3 sm:grid-cols-2">
-                          <span className="block rounded-xl border border-border bg-bg p-3">
+                          <span className="block border border-border bg-bg p-3">
                             <span className="block text-[11px] font-semibold uppercase tracking-wide text-subtle">Now</span>
                             <span className="mt-1 block text-sm text-muted">{s.current}</span>
                           </span>
-                          <span className="block rounded-xl border border-border bg-bg p-3">
+                          <span className="block border border-border bg-bg p-3">
                             <span className="block text-[11px] font-semibold uppercase tracking-wide text-subtle">Proposed</span>
                             <span className="mt-1 block text-sm text-fg">{s.proposed}</span>
                           </span>
@@ -272,10 +272,10 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
 
           {/* Repositories that could become new projects */}
           {section.key === "Projects" && data.overview.newRepos.length > 0 && (
-            <div className="mt-6 rounded-2xl border border-border bg-surface p-5">
+            <div className="mt-6 border border-border bg-surface p-5">
               <h3 className="text-sm font-semibold">Not in your portfolio yet</h3>
               <p className="mt-1 text-xs text-subtle">Import opens the new-project form in another tab, so you keep your place here.</p>
-              <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
+              <ul className="mt-3 divide-y divide-border border border-border">
                 {data.overview.newRepos.map((r) => (
                   <li key={r.fullName} className="flex flex-wrap items-center justify-between gap-3 p-3.5">
                     <span className="min-w-0">
@@ -287,7 +287,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
                     <Link
                       href={`/admin/projects/new?repo=${encodeURIComponent(r.fullName)}`}
                       target="_blank"
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border-strong px-3.5 py-1.5 text-xs font-medium transition-colors hover:border-lime hover:text-lime"
+                      className="inline-flex shrink-0 items-center gap-2 border border-border-strong px-3.5 py-1.5 text-xs font-medium transition-colors hover:border-lime hover:text-lime"
                     >
                       <Download size={13} aria-hidden /> Import
                     </Link>
@@ -317,7 +317,7 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
                     type="button"
                     onClick={applyAndContinue}
                     disabled={chosen.length === 0 || applying}
-                    className={`${pill} bg-lime text-on-lime hover:bg-lime-soft`}
+                    className={`${pill} btn btn-solid`}
                   >
                     <Check size={15} aria-hidden />
                     {applying ? "Applying…" : `Apply ${chosen.length || ""} and continue`}
@@ -331,9 +331,9 @@ export default function Suggestions({ aiEnabled }: { aiEnabled: boolean }) {
 
       {/* ----------------------------------- Summary --------------------------------- */}
       {step === last && (
-        <section className="mt-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <section className="mt-6 border border-border bg-surface p-5 sm:p-6">
           <h2 className="text-base font-semibold">Review finished</h2>
-          <ul className="mt-4 divide-y divide-border rounded-xl border border-border text-sm">
+          <ul className="mt-4 divide-y divide-border border border-border text-sm">
             {SECTIONS.map((s) => (
               <li key={s.key} className="flex items-center justify-between gap-4 px-4 py-3">
                 <span className="font-medium">{s.title}</span>

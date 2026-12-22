@@ -8,7 +8,7 @@ export default async function Page() {
     <>
       <PageHeader
         title="Messages"
-        description="What visitors sent through the contact form, newest first. Reply opens your email app."
+        description="What visitors sent through the contact form, newest first. Reply opens Gmail in a new tab."
         problem={problem}
       />
       <MessagesList initial={messages} />

@@ -17,7 +17,7 @@ export default function LoginForm() {
           type="email"
           autoComplete="username"
           required
-          className="mt-2 w-full rounded-xl border border-border-strong bg-bg px-4 py-3 text-fg outline-none transition-colors focus:border-lime"
+          className="mt-2 w-full border border-border-strong bg-bg px-4 py-3 text-fg outline-none transition-colors focus:border-lime"
         />
       </label>
       <div>
@@ -31,28 +31,28 @@ export default function LoginForm() {
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            className="w-full rounded-xl border border-border-strong bg-bg py-3 pl-4 pr-12 text-fg outline-none transition-colors focus:border-lime"
+            className="w-full border border-border-strong bg-bg py-3 pl-4 pr-12 text-fg outline-none transition-colors focus:border-lime"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             aria-pressed={showPassword}
-            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-subtle transition-colors hover:text-lime"
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-subtle transition-colors hover:text-lime"
           >
             {showPassword ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
           </button>
         </div>
       </div>
       {state.error && (
-        <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           {state.error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-lime px-6 py-3 text-sm font-medium text-on-lime transition-colors hover:bg-lime-soft disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center gap-2 btn btn-solid px-6 py-3 text-sm font-medium disabled:opacity-60"
       >
         <Lock size={15} aria-hidden /> {pending ? "Signing in…" : "Sign in"}
       </button>

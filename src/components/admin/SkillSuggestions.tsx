@@ -44,7 +44,7 @@ export default function SkillSuggestions({ onAdd }: { onAdd: (picked: SkillSugge
   };
 
   return (
-    <section className="mb-6 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <section className="mb-6 border border-border bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold">Suggest from GitHub</h2>
@@ -56,7 +56,7 @@ export default function SkillSuggestions({ onAdd }: { onAdd: (picked: SkillSugge
           type="button"
           onClick={scan}
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-full border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
+          className="inline-flex items-center gap-2 border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
         >
           <GithubIcon size={15} />
           {pending ? "Scanning…" : result ? "Scan again" : "Scan GitHub"}
@@ -81,7 +81,7 @@ export default function SkillSuggestions({ onAdd }: { onAdd: (picked: SkillSugge
         )}
         {suggestions.length > 0 && (
           <>
-            <ul className="mt-4 divide-y divide-border rounded-xl border border-border">
+            <ul className="mt-4 divide-y divide-border border border-border">
               {suggestions.map((s) => (
                 <li key={s.skill}>
                   <label className="flex cursor-pointer items-start gap-3 p-3.5">
@@ -104,7 +104,7 @@ export default function SkillSuggestions({ onAdd }: { onAdd: (picked: SkillSugge
               type="button"
               onClick={add}
               disabled={picked.size === 0}
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 text-sm font-medium text-on-lime transition-colors hover:bg-lime-soft disabled:opacity-50"
+              className="mt-4 inline-flex items-center gap-2 btn btn-solid px-5 py-2.5 text-sm font-medium disabled:opacity-50"
             >
               <Plus size={15} aria-hidden /> Add {picked.size || ""} selected
             </button>

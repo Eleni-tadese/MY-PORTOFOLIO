@@ -21,7 +21,7 @@ export default function Preview({
         <Eye size={14} aria-hidden /> Live preview
       </p>
       <div
-        className="admin-preview overflow-auto rounded-2xl border border-border bg-bg"
+        className="admin-preview overflow-auto border border-border bg-bg"
         style={{ maxHeight: height }}
         inert
       >

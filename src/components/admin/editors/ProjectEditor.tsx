@@ -204,8 +204,8 @@ export default function ProjectEditor({
           {draft.images.length === 0 && <p className="text-sm text-subtle">No images — a designed title card is shown instead.</p>}
           <ul className="space-y-3">
             {draft.images.map((img, i) => (
-              <li key={img.src} className="flex gap-4 rounded-xl border border-border p-3">
-                <div className="relative aspect-[16/10] w-32 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+              <li key={img.src} className="flex gap-4 border border-border p-3">
+                <div className="relative aspect-[16/10] w-32 shrink-0 overflow-hidden bg-surface-2">
                   <Image src={img.src} alt="" fill sizes="128px" className="object-cover object-top" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -298,7 +298,7 @@ export default function ProjectEditor({
 
       <Preview scale={0.6} height={760}>
         <div className="space-y-8 p-10">
-          <div className="mx-auto aspect-[16/10] w-full max-w-[760px] rounded-3xl border border-border bg-surface p-3">
+          <div className="mx-auto aspect-[16/10] w-full max-w-[760px] border border-border bg-surface p-3">
             <ProjectVisual project={preview} sizes="460px" />
           </div>
           <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-12">

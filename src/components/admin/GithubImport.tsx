@@ -88,7 +88,7 @@ export default function GithubImport({
             id="github-repo-pick"
             value={repos.some((r) => r.url === url) ? url : ""}
             onChange={(e) => e.target.value && setUrl(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-border-strong bg-bg px-4 py-2.5 text-sm text-fg outline-none transition-colors focus:border-lime"
+            className="mt-2 w-full border border-border-strong bg-bg px-4 py-2.5 text-sm text-fg outline-none transition-colors focus:border-lime"
           >
             <option value="">Select a repository…</option>
             {fresh.length > 0 && <optgroup label="Not in your portfolio yet">{options(fresh)}</optgroup>}
@@ -102,7 +102,7 @@ export default function GithubImport({
               type="button"
               onClick={loadRepos}
               disabled={loadingRepos}
-              className="inline-flex items-center gap-2 rounded-full border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
+              className="inline-flex items-center gap-2 border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
             >
               <GithubIcon size={15} />
               {loadingRepos ? "Loading your repositories…" : "Show my repositories"}
@@ -146,7 +146,7 @@ export default function GithubImport({
           type="button"
           onClick={run}
           disabled={pending || !url.trim()}
-          className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 text-sm font-medium text-on-lime transition-colors hover:bg-lime-soft disabled:opacity-50"
+          className="inline-flex items-center gap-2 btn btn-solid px-5 py-2.5 text-sm font-medium disabled:opacity-50"
         >
           {aiEnabled && useAi ? <Sparkles size={15} aria-hidden /> : <GithubIcon size={15} />}
           {pending ? "Reading the code…" : "Fill the form"}
@@ -160,7 +160,7 @@ export default function GithubImport({
           </p>
         )}
         {result?.ok && (
-          <div className="space-y-3 rounded-xl border border-border bg-bg p-4 text-sm">
+          <div className="space-y-3 border border-border bg-bg p-4 text-sm">
             <p className="font-medium">
               Form filled. {AI_STATUS[result.ai.status]}
               {result.ai.message && <span className="block font-normal text-danger">{result.ai.message}</span>}

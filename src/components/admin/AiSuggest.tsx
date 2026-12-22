@@ -37,7 +37,7 @@ export default function AiSuggest({
   const items: Suggestion[] = data ? data.suggestions.filter((s) => kinds.includes(s.change.type)) : [];
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
+    <section className="border border-border bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
@@ -52,7 +52,7 @@ export default function AiSuggest({
           type="button"
           onClick={run}
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-full border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
+          className="inline-flex items-center gap-2 border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
         >
           <Sparkles size={15} aria-hidden />
           {pending ? "Reading your GitHub…" : result ? "Suggest again" : "Get suggestions"}
@@ -83,7 +83,7 @@ export default function AiSuggest({
         {items.length > 0 && (
           <ul className="mt-4 space-y-3">
             {items.map((s) => (
-              <li key={s.id} className="rounded-xl border border-border bg-bg p-4">
+              <li key={s.id} className="border border-border bg-bg p-4">
                 <p className="text-sm font-semibold">{s.title}</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <div>
@@ -103,7 +103,7 @@ export default function AiSuggest({
                     onUse(s.change);
                     setUsed((prev) => new Set(prev).add(s.id));
                   }}
-                  className="mt-3 inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 text-xs font-medium text-on-lime transition-colors hover:bg-lime-soft disabled:bg-transparent disabled:text-lime"
+                  className="mt-3 inline-flex items-center gap-2 btn btn-solid px-4 py-2 text-xs font-medium disabled:bg-transparent disabled:text-lime"
                 >
                   <Check size={13} aria-hidden />
                   {used.has(s.id) ? "Put in the form below — review it, then Save" : "Use this"}

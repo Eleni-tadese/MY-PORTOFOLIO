@@ -34,17 +34,17 @@ export default function ListEditor<T>({
   };
 
   const iconBtn =
-    "flex h-8 w-8 items-center justify-center rounded-full border border-border-strong text-muted transition-colors hover:border-lime hover:text-lime disabled:opacity-30 disabled:hover:border-border-strong disabled:hover:text-muted";
+    "flex h-8 w-8 items-center justify-center border border-border-strong text-muted transition-colors hover:border-lime hover:text-lime disabled:opacity-30 disabled:hover:border-border-strong disabled:hover:text-muted";
 
   return (
     <div className="space-y-4">
       {items.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-border-strong p-6 text-center text-sm text-subtle">
+        <p className="border border-dashed border-border-strong p-6 text-center text-sm text-subtle">
           {empty}
         </p>
       )}
       {items.map((item, i) => (
-        <article key={i} className="rounded-2xl border border-border bg-surface p-5">
+        <article key={i} className="border border-border bg-surface p-5">
           <header className="mb-4 flex items-center justify-between gap-3">
             <h3 className="truncate text-sm font-semibold">
               <span className="mr-2 tabular-nums text-subtle">{String(i + 1).padStart(2, "0")}</span>
@@ -74,7 +74,7 @@ export default function ListEditor<T>({
       <button
         type="button"
         onClick={() => onChange([...items, create()])}
-        className="inline-flex items-center gap-2 rounded-full border border-dashed border-border-strong px-4 py-2 text-sm text-muted transition-colors hover:border-lime hover:text-lime"
+        className="inline-flex items-center gap-2 border border-dashed border-border-strong px-4 py-2 text-sm text-muted transition-colors hover:border-lime hover:text-lime"
       >
         <Plus size={15} aria-hidden /> {addLabel}
       </button>

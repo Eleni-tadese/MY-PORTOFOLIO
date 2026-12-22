@@ -2,17 +2,18 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Mail, MailOpen, Reply, Trash2 } from "lucide-react";
+import { Check, Copy, Mail, MailOpen, Reply, Trash2 } from "lucide-react";
 import { deleteMessage, setMessageRead, type Message } from "@/app/admin/message-actions";
 
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en", { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/** Inbox for the contact form: mark read, reply by email, delete. */
+/** Inbox for the contact form: mark read, reply in Gmail, copy the address, delete. */
 export default function MessagesList({ initial }: { initial: Message[] }) {
   const router = useRouter();
   const [items, setItems] = useState(initial);
   const [error, setError] = useState("");
+  const [copied, setCopied] = useState(0);
   const [pending, startTransition] = useTransition();
   const unread = items.filter((m) => !m.read).length;
 
@@ -30,11 +31,11 @@ export default function MessagesList({ initial }: { initial: Message[] }) {
   };
 
   const btn =
-    "inline-flex items-center gap-1.5 rounded-full border border-border-strong px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-lime hover:text-lime disabled:opacity-40";
+    "inline-flex items-center gap-1.5 border border-border-strong px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-lime hover:text-lime disabled:opacity-40";
 
   if (items.length === 0) {
     return (
-      <p className="max-w-3xl rounded-2xl border border-dashed border-border-strong p-8 text-center text-sm text-muted">
+      <p className="max-w-3xl border border-dashed border-border-strong p-8 text-center text-sm text-muted">
         No messages yet. When someone uses the contact form on your site, it shows up here.
       </p>
     );
@@ -52,10 +53,10 @@ export default function MessagesList({ initial }: { initial: Message[] }) {
       )}
       <ul className="mt-4 space-y-3">
         {items.map((m) => (
-          <li key={m.id} className={`rounded-2xl border bg-surface p-5 ${m.read ? "border-border" : "border-lime/60"}`}>
+          <li key={m.id} className={`border bg-surface p-5 ${m.read ? "border-border" : "border-lime/60"}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <p className="text-sm font-semibold">
-                {!m.read && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-lime align-middle" aria-label="Unread" />}
+                {!m.read && <span className="mr-2 inline-block h-2 w-2 bg-lime align-middle" aria-label="Unread" />}
                 {m.name}
                 <span className="ml-2 font-normal text-subtle">{m.email}</span>
               </p>
@@ -64,12 +65,31 @@ export default function MessagesList({ initial }: { initial: Message[] }) {
             {m.subject && <p className="mt-2 text-sm font-medium">{m.subject}</p>}
             <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-muted">{m.body}</p>
             <div className="mt-4 flex flex-wrap gap-2">
+              {/* Gmail in the browser: a mailto link does nothing on a computer with no mail app set up. */}
               <a
-                href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || "your message"}`)}`}
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(m.email)}&su=${encodeURIComponent(`Re: ${m.subject || "your message"}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className={btn}
               >
-                <Reply size={13} aria-hidden /> Reply by email
+                <Reply size={13} aria-hidden /> Reply in Gmail
               </a>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(m.email);
+                    setCopied(m.id);
+                    setTimeout(() => setCopied(0), 2000);
+                  } catch {
+                    setError("Could not copy. Select the address above and copy it by hand.");
+                  }
+                }}
+                className={btn}
+              >
+                {copied === m.id ? <Check size={13} aria-hidden /> : <Copy size={13} aria-hidden />}
+                {copied === m.id ? "Copied" : "Copy address"}
+              </button>
               <button
                 type="button"
                 disabled={pending}

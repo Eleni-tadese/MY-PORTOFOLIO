@@ -38,7 +38,7 @@ export default function SaveBar({
           type="button"
           onClick={onSave}
           disabled={!dirty || pending}
-          className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-2.5 text-sm font-medium text-on-lime transition-colors hover:bg-lime-soft disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-2 btn btn-solid px-6 py-2.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-40"
         >
           {pending ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Save size={15} aria-hidden />}
           {label}

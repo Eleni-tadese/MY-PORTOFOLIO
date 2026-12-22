@@ -69,7 +69,7 @@ export default function ScreenshotCapture({
   };
 
   return (
-    <div className="rounded-xl border border-border p-4">
+    <div className="border border-border p-4">
       {!capture ? (
         <>
           <TextField
@@ -85,7 +85,7 @@ export default function ScreenshotCapture({
               type="button"
               onClick={take}
               disabled={pending || !url.trim()}
-              className="inline-flex items-center gap-2 rounded-full border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
+              className="inline-flex items-center gap-2 border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:border-lime hover:text-lime disabled:opacity-50"
             >
               {pending ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Camera size={15} aria-hidden />}
               {pending ? "Capturing the whole page…" : "Capture the page"}
@@ -118,7 +118,7 @@ export default function ScreenshotCapture({
             ref={frame}
             tabIndex={0}
             aria-label="Captured page: scroll to choose the part to add"
-            className="mt-3 aspect-[16/10] w-full overflow-y-auto overscroll-contain rounded-lg border border-border-strong bg-surface-2 outline-none focus-visible:border-lime"
+            className="mt-3 aspect-[16/10] w-full overflow-y-auto overscroll-contain border border-border-strong bg-surface-2 outline-none focus-visible:border-lime"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- a tall one-off preview; next/image needs fixed dimensions */}
             <img
@@ -134,7 +134,7 @@ export default function ScreenshotCapture({
             <button
               type="button"
               onClick={addPart}
-              className="inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 text-sm font-medium text-on-lime transition-colors hover:bg-lime-soft"
+              className="inline-flex items-center gap-2 btn btn-solid px-4 py-2 text-sm font-medium"
             >
               <Plus size={15} aria-hidden /> Add this part
             </button>

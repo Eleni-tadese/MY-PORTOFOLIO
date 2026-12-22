@@ -89,7 +89,7 @@ export default function Uploader({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={busy}
-        className="inline-flex items-center gap-2 rounded-full border border-border-strong px-4 py-2 text-sm text-fg transition-colors hover:border-lime hover:text-lime disabled:opacity-60"
+        className="inline-flex items-center gap-2 border border-border-strong px-4 py-2 text-sm text-fg transition-colors hover:border-lime hover:text-lime disabled:opacity-60"
       >
         {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Upload size={15} aria-hidden />}
         {busy ? "Uploading…" : label}
