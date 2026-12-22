@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
 
-export type AccordionItem = { id: string; title: string; content: React.ReactNode };
+/** `count` is shown beside the title of a closed panel, e.g. how many items are inside. */
+export type AccordionItem = { id: string; title: string; content: React.ReactNode; count?: number };
 
 /**
- * Numbered panels where one is open at a time. The open panel gets an accent
+ * Numbered panels where at most one is open at a time. The open panel gets an accent
  * line down its left edge; panels slide open with a CSS grid-row transition.
  */
 export default function AboutAccordion({ items }: { items: AccordionItem[] }) {
@@ -31,8 +33,11 @@ export default function AboutAccordion({ items }: { items: AccordionItem[] }) {
                 type="button"
                 aria-expanded={isOpen}
                 aria-controls={`about-${item.id}`}
-                onClick={() => setOpen(i)}
-                className="group flex w-full items-baseline gap-4 px-6 py-5 text-left sm:px-8"
+                // Pressing the open panel (its cross) closes it again.
+                onClick={() => setOpen(isOpen ? -1 : i)}
+                className={`group flex w-full items-center gap-4 px-6 py-5 text-left transition-colors duration-300 sm:px-8 ${
+                  isOpen ? "" : "hover:bg-surface-2"
+                }`}
               >
                 <span
                   className={`shrink-0 text-xs tabular-nums transition-colors duration-200 ${
@@ -41,12 +46,20 @@ export default function AboutAccordion({ items }: { items: AccordionItem[] }) {
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>
+                <span className="display flex-1 text-xl text-fg sm:text-[22px]">{item.title}</span>
+                {!isOpen && item.count !== undefined && (
+                  <span className="eyebrow text-subtle">
+                    {item.count} {item.count === 1 ? "item" : "items"}
+                  </span>
+                )}
+                {/* A plus that turns into a cross when the panel is open. */}
                 <span
-                  className={`display text-xl transition-colors duration-200 sm:text-[22px] ${
-                    isOpen ? "text-fg" : "text-muted group-hover:text-fg"
+                  aria-hidden
+                  className={`grid h-8 w-8 shrink-0 place-items-center border transition-[transform,color,border-color] duration-500 ease-out-quint ${
+                    isOpen ? "rotate-45 border-lime/50 text-lime" : "border-border text-muted group-hover:border-lime/50 group-hover:text-lime"
                   }`}
                 >
-                  {item.title}
+                  <Plus size={15} strokeWidth={1.5} />
                 </span>
               </button>
             </h3>

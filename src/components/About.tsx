@@ -29,6 +29,7 @@ export default function About({
           {
             id: "services",
             title: "What I can help with",
+            count: profile.services.length,
             content: (
               <ul className="border border-border">
                 {profile.services.map((s, i) => (
@@ -47,6 +48,7 @@ export default function About({
           {
             id: "credentials",
             title: "Education & certificates",
+            count: credentials.length,
             content: (
               <ul className="grid gap-px border border-border bg-border">
                 {credentials.map(({ icon: Icon, title, by, url }) => (

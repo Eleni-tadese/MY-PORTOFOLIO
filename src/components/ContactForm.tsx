@@ -85,11 +85,12 @@ export default function ContactForm() {
         )}
       </Field>
 
-      {/* Hidden from people; bots that fill it are ignored. */}
+      {/* Spam trap, hidden from people: a checkbox, because browsers auto-fill hidden
+          text fields (which once made real visitors look like bots) but never tick a box. */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
-          Website
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+          Leave this box unticked
+          <input type="checkbox" name="skip_check" value="1" tabIndex={-1} />
         </label>
       </div>
 

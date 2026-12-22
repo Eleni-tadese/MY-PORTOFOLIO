@@ -76,7 +76,18 @@ export type ScanResult =
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x.trim() === b[i].trim());
 
-export async function scanForSuggestions(): Promise<ScanResult> {
+/**
+ * GitHub shows only part of the owner's work, so an AI proposal for a list may
+ * add or reorder items but must not drop one: any current item it left out is
+ * put back at the end.
+ */
+const keepCurrent = (proposed: string[], current: string[], max: number) => {
+  const has = new Set(proposed.map((x) => x.trim().toLowerCase()));
+  return [...proposed, ...current.filter((x) => x.trim() && !has.has(x.trim().toLowerCase()))].slice(0, max);
+};
+
+/** `always`: ask the AI for a proposal for every wording field (used by the per-page panels). */
+export async function scanForSuggestions(options: { always?: boolean } = {}): Promise<ScanResult> {
   await requireAdmin();
   try {
     const { content } = await getAdminContent();
@@ -170,9 +181,14 @@ export async function scanForSuggestions(): Promise<ScanResult> {
             updated: r.pushedAt?.slice(0, 10) ?? "unknown",
           })),
           stackCounts: [...usedIn.entries()].map(([s, w]) => [s, w.length] as [string, number]).sort((a, b) => b[1] - a[1]),
-        });
+        }, { always: options.always === true });
         ai = { status: "used" };
         overview.observations = review.observations;
+
+        // Lists may gain or reorder items, never lose one (see keepCurrent).
+        if (review.roles) review.roles.value = keepCurrent(review.roles.value, content.profile.roles, 6);
+        if (review.focus) review.focus.value = keepCurrent(review.focus.value, content.profile.focus, 6);
+        if (review.services) review.services.value = keepCurrent(review.services.value, content.profile.services, 10);
 
         if (review.roles?.value.length && !same(review.roles.value, content.profile.roles)) {
           suggestions.push({
@@ -226,6 +242,13 @@ export async function scanForSuggestions(): Promise<ScanResult> {
         for (const e of review.experience) {
           const role = content.experience[e.index];
           if (!role || !e.value || e.value === role.summary.trim()) continue;
+          // A job summary may only use that job's own notes. Drop a proposal that
+          // names a technology found on GitHub but not in the role's own text.
+          const own = `${role.summary} ${role.bullets.join(" ")}`.toLowerCase();
+          const borrowed = [...usedIn.keys()].some(
+            (tech) => e.value.toLowerCase().includes(tech.toLowerCase()) && !own.includes(tech.toLowerCase())
+          );
+          if (borrowed) continue;
           suggestions.push({
             id: `experience:${e.index}`,
             section: "Experience",

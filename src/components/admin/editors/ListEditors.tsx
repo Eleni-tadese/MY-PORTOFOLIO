@@ -6,6 +6,7 @@ import Timeline from "@/components/Timeline";
 import SkillExplorer from "@/components/SkillExplorer";
 import About from "@/components/About";
 import { FieldGroup, LinesField, TextArea, TextField } from "../fields";
+import AiSuggest from "../AiSuggest";
 import ListEditor from "../ListEditor";
 import Preview from "../Preview";
 import SaveBar from "../SaveBar";
@@ -42,6 +43,16 @@ export function ExperienceEditor({ initial }: { initial: Experience[] }) {
     <Layout
       form={
         <>
+          <div className="mb-6">
+            <AiSuggest
+              kinds={["experienceSummary"]}
+              what="the one-line summary of each role (using only that role's bullet points)"
+              onUse={(c) => {
+                if (c.type !== "experienceSummary") return;
+                setDraft((list) => list.map((e) => (e.role === c.role && e.org === c.org ? { ...e, summary: c.value } : e)));
+              }}
+            />
+          </div>
           <ListEditor
             items={draft}
             onChange={setDraft}

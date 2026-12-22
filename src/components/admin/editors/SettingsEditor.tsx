@@ -7,6 +7,7 @@ import { saveSettings } from "@/app/admin/actions";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
+import AiSuggest from "../AiSuggest";
 import { FieldGroup, LinesField, TextArea, TextField } from "../fields";
 import Preview from "../Preview";
 import SaveBar from "../SaveBar";
@@ -41,6 +42,14 @@ export default function SettingsEditor({
       <div className="space-y-6">
         {section === "hero" && (
           <>
+            <AiSuggest
+              kinds={["roles", "intro"]}
+              what="your roles and intro"
+              onUse={(c) => {
+                if (c.type === "roles") setP({ roles: c.value });
+                if (c.type === "intro") setP({ intro: c.value });
+              }}
+            />
             <FieldGroup title="Hero" description="The first thing visitors see.">
               <TextField label="Name" value={p.name} onChange={(name) => setP({ name })} error={err("profile.name")} />
               <LinesField
@@ -102,6 +111,16 @@ export default function SettingsEditor({
           </>
         )}
 
+        {section === "about" && (
+          <AiSuggest
+            kinds={["focus", "services"]}
+            what="your focus areas and services"
+            onUse={(c) => {
+              if (c.type === "focus") setP({ focus: c.value });
+              if (c.type === "services") setP({ services: c.value });
+            }}
+          />
+        )}
         {section === "about" && (
           <FieldGroup title="About" description="Education and certificates are edited under Credentials.">
             <LinesField

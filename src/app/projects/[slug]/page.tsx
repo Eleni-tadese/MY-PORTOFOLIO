@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 import { getSiteContent } from "@/lib/content";
 import Navbar from "@/components/Navbar";
 import Effects from "@/components/Effects";
+import Footer from "@/components/Footer";
 import { GithubIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
 import Chip from "@/components/ui/Chip";
@@ -225,6 +226,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
           </Reveal>
         </div>
       </main>
+      <Footer name={profile.name} topHref="#main" />
     </div>
   );
 }

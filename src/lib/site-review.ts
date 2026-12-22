@@ -90,8 +90,16 @@ function material(input: ReviewInput) {
   ].join("\n\n");
 }
 
-export async function reviewProfile(input: ReviewInput): Promise<ProfileReview> {
-  const parsed = reviewSchema.safeParse(await generateJson(SYSTEM, material(input)));
+/** Added when the owner presses "Suggest with AI" on a page: they want alternatives to consider. */
+const ALWAYS = `
+
+The owner has asked for suggestions, so this time give a proposal for every one of "roles", "intro", "focus" and "services" (never null), and for every experience role that has bullet points. Each proposal must still follow all the rules above: it may sharpen wording, order and emphasis, and add what the evidence supports, but must not invent anything or drop what the experience roles support. If the current text is already the best wording, propose the closest improved variant and say so in the reason.`;
+
+/** `always`: propose an alternative for every field instead of only where needed. */
+export async function reviewProfile(input: ReviewInput, options: { always?: boolean } = {}): Promise<ProfileReview> {
+  const parsed = reviewSchema.safeParse(
+    await generateJson(options.always ? SYSTEM + ALWAYS : SYSTEM, material(input))
+  );
   if (!parsed.success) throw new GeminiError("Gemini's answer did not have the expected fields. Try again.");
   return parsed.data;
 }

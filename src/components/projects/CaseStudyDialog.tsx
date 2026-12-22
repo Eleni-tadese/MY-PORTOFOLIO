@@ -120,11 +120,23 @@ export default function CaseStudyDialog({
         {count > 0 && (
         <div className="relative mt-8">
           <div className="frame aspect-[16/10] bg-surface-2 p-3">
-            <ProjectVisual
-              project={project}
-              shot={project.images[shot]}
-              sizes="(min-width: 1040px) 960px, 90vw"
-            />
+            {/* Every picture is laid in the frame and loads as soon as the dialog opens;
+                only the current one is visible. Swapping one image's address instead left
+                the old picture on screen until the next had downloaded, which on a slow
+                connection looked like the same image under a new caption. */}
+            <div className="relative h-full w-full">
+              {project.images.map((image, i) => (
+                <div
+                  key={image.src}
+                  aria-hidden={i !== shot}
+                  className={`absolute inset-0 transition-opacity duration-300 ease-out-quint ${
+                    i === shot ? "opacity-100" : "pointer-events-none opacity-0"
+                  }`}
+                >
+                  <ProjectVisual project={project} shot={image} sizes="(min-width: 1040px) 960px, 90vw" />
+                </div>
+              ))}
+            </div>
           </div>
           {count > 1 && (
             <div className="mt-4 flex items-center justify-between gap-4">

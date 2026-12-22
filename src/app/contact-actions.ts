@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getDb, hasDatabase } from "@/db";
 import { contactMessages } from "@/db/schema";
 import { clientIp } from "@/lib/auth/rate-limit";
+import { notifyOwner } from "@/lib/notify";
 
 /**
  * The public contact form. Anyone can call this, so it validates everything,
@@ -32,8 +33,10 @@ export type ContactState = {
 };
 
 export async function sendMessage(_prev: ContactState, formData: FormData): Promise<ContactState> {
-  // Honeypot: a field people never see. Bots that fill it get a quiet "sent".
-  if (String(formData.get("website") ?? "").trim()) return { ok: true };
+  // Spam trap: a hidden checkbox people never see. Bots that tick every box get
+  // a quiet "sent". (It is a checkbox, not a text field, because browsers
+  // auto-fill hidden text fields and that silently dropped real messages.)
+  if (formData.get("skip_check")) return { ok: true };
 
   const text = (key: string) => String(formData.get(key) ?? "").slice(0, 4000);
   const values = { name: text("name"), email: text("email"), subject: text("subject"), message: text("message") };
@@ -65,6 +68,8 @@ export async function sendMessage(_prev: ContactState, formData: FormData): Prom
 
     const { name, email, subject, message } = parsed.data;
     await db.insert(contactMessages).values({ name, email, subject, body: message, ip });
+    // The message is safely stored; the email is a notification on top of that.
+    await notifyOwner({ name, email, subject, message });
     return { ok: true };
   } catch (err) {
     console.error("[contact] could not save message:", err);

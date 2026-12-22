@@ -8,6 +8,7 @@ import Experience from "@/components/Experience";
 import Skills from "@/components/Skills";
 import Contact from "@/components/Contact";
 import Effects from "@/components/Effects";
+import Footer from "@/components/Footer";
 import { getSiteContent } from "@/lib/content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -45,6 +46,7 @@ export default async function Home() {
         />
         <Contact socials={c.socials} />
       </main>
+      <Footer name={c.profile.name} />
     </div>
   );
 }

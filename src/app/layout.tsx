@@ -40,7 +40,8 @@ export default function RootLayout({
         {/* Apply the saved theme and accent before first paint so the page never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-screen bg-bg font-sans text-fg antialiased">
+      {/* Browser extensions add attributes to <body>; that is not a real mismatch. */}
+      <body className="min-h-screen bg-bg font-sans text-fg antialiased" suppressHydrationWarning>
         <a
           href="#main"
           className="fixed left-4 top-4 z-[100] -translate-y-20 bg-fg px-4 py-2 text-sm font-semibold text-bg transition-transform focus:translate-y-0"
