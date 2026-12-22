@@ -99,7 +99,9 @@ const applicationInput = z.object({
  * "NEEDS YOUR INPUT" for her to fill in.
  */
 export async function startMyApplication(
-  jobPost: unknown
+  jobPost: unknown,
+  /** Questions from the application form itself, when they are not part of the post. */
+  formQuestions: unknown = []
 ): Promise<
   { ok: true; preparation: Preparation; application: Application; sources: CareerSources } | { ok: false; error: string }
 > {
@@ -111,7 +113,13 @@ export async function startMyApplication(
   try {
     const { content } = await getAdminContent();
     const { text, sources } = await buildCareerContext(content, await readAiNotes());
-    const preparation = await prepareApplication(text, jobPost);
+    const prepared = await prepareApplication(text, jobPost);
+    // The form's own questions come first; ones the post also asks are not repeated.
+    const typed = Array.isArray(formQuestions)
+      ? formQuestions.filter((q): q is string => typeof q === "string").map((q) => q.trim().slice(0, 300)).filter(Boolean).slice(0, 20)
+      : [];
+    const seen = new Set(typed.map((q) => q.toLowerCase()));
+    const preparation = { ...prepared, fields: [...typed, ...prepared.fields.filter((q) => !seen.has(q.toLowerCase()))].slice(0, 20) };
     const application = await writeApplication(text, {
       jobPost,
       company: preparation.company,

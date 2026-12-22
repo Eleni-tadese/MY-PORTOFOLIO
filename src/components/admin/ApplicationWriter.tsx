@@ -124,7 +124,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
     startWriting(async () => {
       setError("");
       if (form.jobPost !== readPost) {
-        const r = await startMyApplication(form.jobPost);
+        const r = await startMyApplication(form.jobPost, form.fields.split("\n"));
         if (!r.ok) {
           setError(r.error);
           return;
@@ -284,7 +284,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
       {/* ------------------------------- Application ------------------------------ */}
       <FieldGroup
         title="Application letter"
-        description="Paste a job post and press the button. The AI takes everything it can from the post and your profile and writes the application. It then asks you only for what it cannot know. The job post and your profile are sent to Google's Gemini; nothing is saved here."
+        description="Paste a job post and press the button. The AI takes everything it can from the post and your profile and writes the application: a letter, and an answer for each question the form asks. It then asks you only for what it cannot know. The job post and your profile are sent to Google's Gemini; nothing is saved here."
       >
         <TextArea
           label="Job post"
@@ -293,6 +293,14 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
           placeholder={"e.g. Junior Full-Stack Developer — Acme Health (remote)\n\nWe are looking for a developer to build features across our React frontend and Python backend…\n\nRequirements:\n- React and TypeScript\n- REST APIs in Python\n- PostgreSQL"}
           value={form.jobPost}
           onChange={(jobPost) => set({ jobPost })}
+        />
+        <TextArea
+          label="Questions on the application form (optional)"
+          hint="If the form asks its own questions, copy them here, one per line. Each gets its own answer to paste back into the form. Questions written in the post itself are found automatically."
+          rows={3}
+          placeholder={"e.g. Why would you be a good fit for this position?\nCan you list a few related projects you've worked on in the past?"}
+          value={form.fields}
+          onChange={(fields) => set({ fields })}
         />
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={write} disabled={writing || !aiEnabled || form.jobPost.trim().length < 40} className={primary}>
@@ -474,14 +482,6 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
                   placeholder={"e.g. Start your proposal with the word Model\nKeep it under 200 words"}
                   value={form.instructions}
                   onChange={(instructions) => set({ instructions })}
-                />
-                <TextArea
-                  label="Questions the application asks"
-                  hint="One per line."
-                  rows={4}
-                  placeholder={"e.g. Why do you want to work here?\nDescribe a project you are proud of."}
-                  value={form.fields}
-                  onChange={(fields) => set({ fields })}
                 />
                 <div>
                   <button type="button" onClick={write} disabled={writing} className={quiet}>
