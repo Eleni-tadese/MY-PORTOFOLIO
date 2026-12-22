@@ -10,10 +10,12 @@ import { requireAdmin } from "@/lib/auth";
 import { buildCareerContext, type CareerSources } from "@/lib/career";
 import { GeminiError, geminiConfigured } from "@/lib/gemini";
 import {
+  coachForPost,
   prepareApplication,
   summariseProfile,
   writeApplication,
   type Application,
+  type Coaching,
   type Preparation,
   type ProfileSummary,
 } from "@/lib/letter";
@@ -144,5 +146,27 @@ export async function writeMyApplication(
     return { ok: true, application: await writeApplication(text, parsed.data), sources };
   } catch (err) {
     return { ok: false, error: aiProblem(err, "The letter could not be written. Try again.") };
+  }
+}
+
+/**
+ * Coaching for one job post: what a strong application looks like (a model
+ * letter for an ideal applicant, with slots instead of invented facts), how the
+ * owner's profile fits, and which skills to learn.
+ */
+export async function coachMyApplication(
+  jobPost: unknown
+): Promise<{ ok: true; coaching: Coaching } | { ok: false; error: string }> {
+  await requireAdmin();
+  if (!geminiConfigured()) return { ok: false, error: "AI is not set up: add GEMINI_API_KEY." };
+  if (typeof jobPost !== "string" || jobPost.trim().length < 40 || jobPost.length > 20_000) {
+    return { ok: false, error: "Paste the job post first (at least a few lines)." };
+  }
+  try {
+    const { content } = await getAdminContent();
+    const { text } = await buildCareerContext(content, await readAiNotes());
+    return { ok: true, coaching: await coachForPost(text, jobPost) };
+  } catch (err) {
+    return { ok: false, error: aiProblem(err, "The coaching could not be written. Try again.") };
   }
 }

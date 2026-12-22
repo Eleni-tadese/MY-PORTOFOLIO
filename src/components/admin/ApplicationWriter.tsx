@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Copy, FileText, PencilLine, Save, Sparkles } from "lucide-react";
-import { saveNotes, startMyApplication, summariseMyProfile, writeMyApplication } from "@/app/admin/career-actions";
+import { Check, Copy, FileText, GraduationCap, PencilLine, Save, Sparkles } from "lucide-react";
+import {
+  coachMyApplication,
+  saveNotes,
+  startMyApplication,
+  summariseMyProfile,
+  writeMyApplication,
+} from "@/app/admin/career-actions";
 import type { CareerSources } from "@/lib/career";
-import type { Application, ProfileSummary } from "@/lib/letter";
+import type { Application, Coaching, ProfileSummary } from "@/lib/letter";
 import { FIELD_MAX, NOTE_FIELDS, type AiNotes } from "@/lib/note-fields";
 import { FieldGroup, TextArea, TextField } from "./fields";
 
@@ -153,6 +159,23 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
       else setError(r.error);
     });
 
+  /* ---- Coach: what a strong application for this post looks like, and what to learn ---- */
+  const [coaching, setCoaching] = useState<Coaching | null>(null);
+  const [coachError, setCoachError] = useState("");
+  const [coachingBusy, startCoaching] = useTransition();
+  const coach = () =>
+    startCoaching(async () => {
+      setCoachError("");
+      const r = await coachMyApplication(form.jobPost);
+      if (r.ok) setCoaching(r.coaching);
+      else setCoachError(r.error);
+    });
+  const LEVEL = {
+    strong: { label: "You have it", tone: "text-lime" },
+    partial: { label: "Partly", tone: "text-fg" },
+    missing: { label: "Not shown", tone: "text-danger" },
+  } as const;
+
   const samePost = Boolean(result) && form.jobPost === readPost;
   const ownFilled = Object.values(own).filter((v) => v.trim()).length;
 
@@ -276,8 +299,20 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
             <FileText size={15} aria-hidden />
             {writing ? (samePost ? "Updating your application…" : "Reading the post and writing…") : samePost ? "Update the application" : "Write my application from this post"}
           </button>
+          <button type="button" onClick={coach} disabled={coachingBusy || !aiEnabled || form.jobPost.trim().length < 40} className={quiet}>
+            <GraduationCap size={15} aria-hidden /> {coachingBusy ? "Studying the post…" : coaching ? "Coach me again" : "Coach me on this post"}
+          </button>
           {samePost && <p className="text-xs text-subtle">Uses your answers and any details you changed below. Paste a different post to start a new one.</p>}
         </div>
+        <p className="text-xs text-subtle">
+          “Write my application” writes a truthful letter from your own profile. “Coach me” shows what an ideal applicant
+          would write for this post, how you compare, and which skills to learn.
+        </p>
+        {coachError && (
+          <p role="alert" className="text-sm text-danger">
+            {coachError}
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-sm text-danger">
             {error}
@@ -455,6 +490,118 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
                 </div>
               </div>
             </details>
+          </div>
+        )}
+
+        {coaching && (
+          <div className="space-y-5 rounded-xl border border-border bg-bg p-4" aria-live="polite">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <GraduationCap size={15} className="text-lime" aria-hidden /> Coaching for this post
+            </p>
+
+            {coaching.screening.length > 0 && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">What this employer is screening for</p>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted">
+                  {coaching.screening.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {coaching.fit.length > 0 && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">How your profile compares</p>
+                <ul className="mt-2 divide-y divide-border rounded-xl border border-border">
+                  {coaching.fit.map((f) => (
+                    <li key={f.requirement} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
+                      <span className={`w-24 shrink-0 text-xs font-semibold ${LEVEL[f.level].tone}`}>{LEVEL[f.level].label}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="text-fg">{f.requirement}</span>
+                        {f.evidence && <span className="block text-xs text-subtle">{f.evidence}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {coaching.verdict && <p className="mt-3 text-sm leading-relaxed text-muted">{coaching.verdict}</p>}
+              </div>
+            )}
+
+            {coaching.modelLetter && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">Model letter — how an ideal applicant would write it</p>
+                <p className="mt-1 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
+                  An example to learn from, not a letter to send. It is not based on your skills, and the AI has no record
+                  of which real letters were accepted: this comes from what the post asks for and from general good
+                  practice. The parts in [square brackets] are where an ideal applicant&apos;s evidence would go — only fill
+                  them with things that are true for you.
+                </p>
+                <p className="mt-3 whitespace-pre-wrap rounded-xl border border-border p-4 text-sm leading-relaxed text-muted">
+                  {coaching.modelLetter}
+                </p>
+                <div className="mt-3">
+                  <CopyButton text={coaching.modelLetter} label="Copy model letter" />
+                </div>
+              </div>
+            )}
+
+            {coaching.whyItWorks.length > 0 && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">Why that letter works</p>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted">
+                  {coaching.whyItWorks.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {coaching.learn.length > 0 && (
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">Skills to learn for this kind of role</p>
+                <p className="mt-1 text-xs text-subtle">Most important first. Time estimates are rough guesses.</p>
+                <ul className="mt-2 space-y-3">
+                  {coaching.learn.map((l) => (
+                    <li key={l.skill} className="rounded-xl border border-border p-3.5">
+                      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-semibold">
+                        {l.skill}
+                        <span className={`text-xs font-medium ${l.priority === "must" ? "text-danger" : "text-subtle"}`}>
+                          {l.priority === "must" ? "Required by the post" : "A bonus"}
+                        </span>
+                        {l.time && <span className="text-xs font-normal text-subtle">{l.time}</span>}
+                      </p>
+                      <dl className="mt-2 space-y-1.5 text-sm text-muted">
+                        {l.why && (
+                          <div>
+                            <dt className="inline font-medium text-fg">Why: </dt>
+                            <dd className="inline">{l.why}</dd>
+                          </div>
+                        )}
+                        {l.howToLearn && (
+                          <div>
+                            <dt className="inline font-medium text-fg">How to learn it: </dt>
+                            <dd className="inline">{l.howToLearn}</dd>
+                          </div>
+                        )}
+                        {l.project && (
+                          <div>
+                            <dt className="inline font-medium text-fg">A project that proves it: </dt>
+                            <dd className="inline">{l.project}</dd>
+                          </div>
+                        )}
+                        {l.meanwhile && (
+                          <div>
+                            <dt className="inline font-medium text-fg">Until then: </dt>
+                            <dd className="inline">{l.meanwhile}</dd>
+                          </div>
+                        )}
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </FieldGroup>
