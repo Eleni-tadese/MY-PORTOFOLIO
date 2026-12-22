@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Check, Copy, FileText, Save, Sparkles, Wand2 } from "lucide-react";
-import { prepareMyApplication, saveNotes, summariseMyProfile, writeMyApplication } from "@/app/admin/career-actions";
+import { Check, Copy, FileText, PencilLine, Save, Sparkles } from "lucide-react";
+import { saveNotes, startMyApplication, summariseMyProfile, writeMyApplication } from "@/app/admin/career-actions";
 import type { CareerSources } from "@/lib/career";
 import type { Application, ProfileSummary } from "@/lib/letter";
 import { FIELD_MAX, NOTE_FIELDS, type AiNotes } from "@/lib/note-fields";
@@ -98,49 +98,63 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
   const [letter, setLetter] = useState("");
   const [error, setError] = useState("");
   const [writing, startWriting] = useTransition();
+  /** The job post the details below were taken from; a different post starts afresh. */
+  const [readPost, setReadPost] = useState("");
+  /** What the owner typed for things only she knows, by field. */
+  const [own, setOwn] = useState<Record<string, string>>({});
 
-  /* Step 1: let the AI read the post and draft the details, to edit before writing. */
-  const [prepError, setPrepError] = useState("");
-  const [prepared, setPrepared] = useState(false);
-  const [preparing, startPreparing] = useTransition();
-  const prepare = () =>
-    startPreparing(async () => {
-      setPrepError("");
-      const r = await prepareMyApplication(form.jobPost);
-      if (!r.ok) {
-        setPrepError(r.error);
-        return;
-      }
-      const d = r.preparation;
-      // Fill every detail from the draft; anything already typed for this post is replaced.
-      setForm((f) => ({
-        ...f,
-        company: d.company,
-        role: d.role,
-        recipient: d.recipient,
-        motivation: d.motivation,
-        emphasise: d.emphasise,
-        salary: d.salary,
-        availability: d.availability,
-        fields: d.fields.join("\n"),
-        instructions: d.instructions.join("\n"),
-      }));
-      setPrepared(true);
-    });
+  const isNeeded = (answer: string) => /^NEEDS YOUR INPUT/i.test(answer.trim());
+  /** Fields the AI could not answer, plus any she has already answered herself. */
+  const needed = result ? result.application.answers.filter((a) => isNeeded(a.answer) || own[a.field] !== undefined) : [];
+  const answered = result ? result.application.answers.filter((a) => !isNeeded(a.answer)) : [];
 
+  const show = (application: Application, sources: CareerSources) => {
+    setResult({ application, sources });
+    setLetter(application.letter);
+  };
+
+  /** New post: the AI takes everything from it and writes. Same post: rewrite with the edits and her answers. */
   const write = () =>
     startWriting(async () => {
       setError("");
+      if (form.jobPost !== readPost) {
+        const r = await startMyApplication(form.jobPost);
+        if (!r.ok) {
+          setError(r.error);
+          return;
+        }
+        const d = r.preparation;
+        setForm((f) => ({
+          ...f,
+          company: d.company,
+          role: d.role,
+          recipient: d.recipient,
+          tone: "professional",
+          length: "standard",
+          motivation: d.motivation,
+          emphasise: d.emphasise,
+          salary: d.salary,
+          availability: d.availability,
+          fields: d.fields.join("\n"),
+          instructions: d.instructions.join("\n"),
+        }));
+        setReadPost(form.jobPost);
+        setOwn({});
+        show(r.application, r.sources);
+        return;
+      }
       const r = await writeMyApplication({
         ...form,
         fields: form.fields.split("\n"),
         instructions: form.instructions.split("\n"),
+        ownAnswers: Object.entries(own).map(([field, answer]) => ({ field, answer })),
       });
-      if (r.ok) {
-        setResult({ application: r.application, sources: r.sources });
-        setLetter(r.application.letter);
-      } else setError(r.error);
+      if (r.ok) show(r.application, r.sources);
+      else setError(r.error);
     });
+
+  const samePost = Boolean(result) && form.jobPost === readPost;
+  const ownFilled = Object.values(own).filter((v) => v.trim()).length;
 
   const select = "mt-2 w-full rounded-xl border border-border-strong bg-bg px-4 py-2.5 text-sm text-fg outline-none transition-colors focus:border-lime";
 
@@ -247,111 +261,22 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
       {/* ------------------------------- Application ------------------------------ */}
       <FieldGroup
         title="Application letter"
-        description="Paste a job post. The AI writes a letter matched to it from your real profile, and answers the fields the application form asks for. The job post and your profile are sent to Google's Gemini; nothing is saved here."
+        description="Paste a job post and press the button. The AI takes everything it can from the post and your profile and writes the application. It then asks you only for what it cannot know. The job post and your profile are sent to Google's Gemini; nothing is saved here."
       >
         <TextArea
-          label="1. Job post"
-          hint="Copy the whole post: title, company, responsibilities and requirements."
+          label="Job post"
+          hint="Copy the whole post: title, company, responsibilities, requirements and any questions it asks."
           rows={9}
           placeholder={"e.g. Junior Full-Stack Developer — Acme Health (remote)\n\nWe are looking for a developer to build features across our React frontend and Python backend…\n\nRequirements:\n- React and TypeScript\n- REST APIs in Python\n- PostgreSQL"}
           value={form.jobPost}
           onChange={(jobPost) => set({ jobPost })}
         />
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={prepare} disabled={preparing || !aiEnabled || form.jobPost.trim().length < 40} className={quiet}>
-            <Wand2 size={15} aria-hidden /> {preparing ? "Reading the post…" : prepared ? "Draft the details again" : "Draft the details from this post"}
-          </button>
-          <p className="text-xs text-subtle">
-            Fills the boxes below from the post and your profile, as a starting point for you to edit. You can also skip this and type them yourself.
-          </p>
-        </div>
-        {prepError && (
-          <p role="alert" className="text-sm text-danger">
-            {prepError}
-          </p>
-        )}
-        {prepared && (
-          <p role="status" className="text-sm text-lime">
-            Drafted. Check and edit the boxes below, then write the application.
-          </p>
-        )}
-
-        <p className="text-sm font-medium text-fg">2. Details for this application (all optional)</p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Company" placeholder="e.g. Acme Health" value={form.company} onChange={(company) => set({ company })} />
-          <TextField label="Role" placeholder="e.g. Junior Full-Stack Developer" value={form.role} onChange={(role) => set({ role })} />
-          <TextField label="Addressed to" placeholder="e.g. Ms. Almaz Bekele" value={form.recipient} onChange={(recipient) => set({ recipient })} />
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="letter-tone" className="text-sm font-medium text-fg">
-                Tone
-              </label>
-              <select id="letter-tone" value={form.tone} onChange={(e) => set({ tone: e.target.value as typeof form.tone })} className={select}>
-                <option value="professional">Professional</option>
-                <option value="warm">Warm</option>
-                <option value="direct">Direct</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="letter-length" className="text-sm font-medium text-fg">
-                Length
-              </label>
-              <select id="letter-length" value={form.length} onChange={(e) => set({ length: e.target.value as typeof form.length })} className={select}>
-                <option value="standard">Standard</option>
-                <option value="short">Short</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <TextArea
-          label="Why this role"
-          hint="In your own words; the letter is built around it."
-          rows={3}
-          placeholder="e.g. The role combines the React and Python work I did on Finot with a product used by real clinics, which is the kind of team I want to join next."
-          value={form.motivation}
-          onChange={(motivation) => set({ motivation })}
-        />
-        <TextField
-          label="What to emphasise"
-          placeholder="e.g. Finot's 639 tests; FastAPI work on Job Match Tracker; AI code evaluation at AfterQuery"
-          value={form.emphasise}
-          onChange={(emphasise) => set({ emphasise })}
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            label="Salary expectation"
-            hint="Empty = the letter states no number"
-            placeholder="e.g. USD 1,200–1,500 a month, negotiable"
-            value={form.salary}
-            onChange={(salary) => set({ salary })}
-          />
-          <TextField
-            label="When you can start"
-            placeholder="e.g. Two weeks after an offer"
-            value={form.availability}
-            onChange={(availability) => set({ availability })}
-          />
-        </div>
-        <TextArea
-          label="Instructions in the post"
-          hint="What the post tells applicants to do, one per line. The letter follows these exactly."
-          rows={2}
-          placeholder={"e.g. Start your proposal with the word Model\nKeep it under 200 words"}
-          value={form.instructions}
-          onChange={(instructions) => set({ instructions })}
-        />
-        <TextArea
-          label="Fields the application asks for"
-          hint="One question or field per line, copied from the form."
-          rows={4}
-          placeholder={"e.g. Why do you want to work here?\nDescribe a project you are proud of.\nLink to your GitHub"}
-          value={form.fields}
-          onChange={(fields) => set({ fields })}
-        />
-        <div>
           <button type="button" onClick={write} disabled={writing || !aiEnabled || form.jobPost.trim().length < 40} className={primary}>
-            <FileText size={15} aria-hidden /> {writing ? "Writing your application…" : result ? "Write it again" : "3. Write my application"}
+            <FileText size={15} aria-hidden />
+            {writing ? (samePost ? "Updating your application…" : "Reading the post and writing…") : samePost ? "Update the application" : "Write my application from this post"}
           </button>
+          {samePost && <p className="text-xs text-subtle">Uses your answers and any details you changed below. Paste a different post to start a new one.</p>}
         </div>
         {error && (
           <p role="alert" className="text-sm text-danger">
@@ -362,6 +287,35 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
         {result && (
           <div className="space-y-5 rounded-xl border border-border bg-bg p-4" aria-live="polite">
             <Sources sources={result.sources} />
+
+            {/* What only she can answer */}
+            {needed.length > 0 && (
+              <div className="rounded-xl border border-lime/50 p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <PencilLine size={15} className="text-lime" aria-hidden /> Only you can answer {needed.length === 1 ? "this" : "these"}
+                </p>
+                <p className="mt-1 text-xs text-subtle">
+                  The AI will not guess these. Type your answer in your own words, however roughly, then press “Update the
+                  application”: it tidies the wording and works it into the letter. Leave a box empty to skip it.
+                </p>
+                <div className="mt-4 grid gap-4">
+                  {needed.map((a) => (
+                    <TextArea
+                      key={a.field}
+                      label={a.field}
+                      hint={isNeeded(a.answer) ? a.answer.replace(/^NEEDS YOUR INPUT:?\s*/i, "") : "Your answer is used below."}
+                      rows={2}
+                      placeholder="Type your answer here"
+                      value={own[a.field] ?? ""}
+                      onChange={(v) => setOwn((o) => ({ ...o, [a.field]: v }))}
+                    />
+                  ))}
+                </div>
+                <button type="button" onClick={write} disabled={writing || ownFilled === 0} className={`${primary} mt-4`}>
+                  <Check size={15} aria-hidden /> {writing ? "Updating…" : "Update the application"}
+                </button>
+              </div>
+            )}
 
             {result.application.subject && (
               <div>
@@ -380,25 +334,17 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
               </div>
             </div>
 
-            {result.application.answers.length > 0 && (
+            {answered.length > 0 && (
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">Answers for the form</p>
                 <ul className="mt-2 space-y-3">
-                  {result.application.answers.map((a) => (
+                  {answered.map((a) => (
                     <li key={a.field} className="rounded-xl border border-border p-3.5">
                       <p className="text-sm font-semibold">{a.field}</p>
-                      <p
-                        className={`mt-2 whitespace-pre-wrap text-sm leading-relaxed ${
-                          a.answer.startsWith("NEEDS YOUR INPUT") ? "text-danger" : "text-muted"
-                        }`}
-                      >
-                        {a.answer}
-                      </p>
-                      {!a.answer.startsWith("NEEDS YOUR INPUT") && (
-                        <div className="mt-3">
-                          <CopyButton text={a.answer} />
-                        </div>
-                      )}
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-muted">{a.answer}</p>
+                      <div className="mt-3">
+                        <CopyButton text={a.answer} />
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -421,7 +367,9 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-subtle">
                   What the post asks for that your profile does not show
                 </p>
-                <p className="mt-1 text-xs text-subtle">Left out of the letter on purpose. If you do have one of these, add it to your notes and write again.</p>
+                <p className="mt-1 text-xs text-subtle">
+                  Left out of the letter on purpose. If you do have one of these, add it to your notes above and write again.
+                </p>
                 <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-muted">
                   {result.application.gaps.map((g) => (
                     <li key={g}>{g}</li>
@@ -429,6 +377,84 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
                 </ul>
               </div>
             )}
+
+            {/* What the AI took from the post: there to check or change, not to fill in. */}
+            <details className="rounded-xl border border-border p-4">
+              <summary className="cursor-pointer text-sm font-semibold">What the AI took from the post (open to check or change)</summary>
+              <div className="mt-4 grid gap-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <TextField label="Company" placeholder="e.g. Acme Health" value={form.company} onChange={(company) => set({ company })} />
+                  <TextField label="Role" placeholder="e.g. Junior Full-Stack Developer" value={form.role} onChange={(role) => set({ role })} />
+                  <TextField label="Addressed to" placeholder="e.g. Ms. Almaz Bekele" value={form.recipient} onChange={(recipient) => set({ recipient })} />
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="letter-tone" className="text-sm font-medium text-fg">
+                        Tone
+                      </label>
+                      <select id="letter-tone" value={form.tone} onChange={(e) => set({ tone: e.target.value as typeof form.tone })} className={select}>
+                        <option value="professional">Professional</option>
+                        <option value="warm">Warm</option>
+                        <option value="direct">Direct</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="letter-length" className="text-sm font-medium text-fg">
+                        Length
+                      </label>
+                      <select id="letter-length" value={form.length} onChange={(e) => set({ length: e.target.value as typeof form.length })} className={select}>
+                        <option value="standard">Standard</option>
+                        <option value="short">Short</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <TextArea
+                  label="Why this role"
+                  hint="The letter is built around this."
+                  rows={3}
+                  placeholder="e.g. The role combines the React and Python work I did on Finot with a product used by real clinics."
+                  value={form.motivation}
+                  onChange={(motivation) => set({ motivation })}
+                />
+                <TextField
+                  label="What to emphasise"
+                  placeholder="e.g. Finot's 639 tests; FastAPI work on Job Match Tracker"
+                  value={form.emphasise}
+                  onChange={(emphasise) => set({ emphasise })}
+                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <TextField
+                    label="Salary expectation"
+                    hint="Empty = the letter states no number"
+                    placeholder="e.g. USD 1,200–1,500 a month, negotiable"
+                    value={form.salary}
+                    onChange={(salary) => set({ salary })}
+                  />
+                  <TextField label="When you can start" placeholder="e.g. Two weeks after an offer" value={form.availability} onChange={(availability) => set({ availability })} />
+                </div>
+                <TextArea
+                  label="Instructions in the post"
+                  hint="What the post tells applicants to do, one per line. The letter follows these exactly."
+                  rows={2}
+                  placeholder={"e.g. Start your proposal with the word Model\nKeep it under 200 words"}
+                  value={form.instructions}
+                  onChange={(instructions) => set({ instructions })}
+                />
+                <TextArea
+                  label="Questions the application asks"
+                  hint="One per line."
+                  rows={4}
+                  placeholder={"e.g. Why do you want to work here?\nDescribe a project you are proud of."}
+                  value={form.fields}
+                  onChange={(fields) => set({ fields })}
+                />
+                <div>
+                  <button type="button" onClick={write} disabled={writing} className={quiet}>
+                    <FileText size={15} aria-hidden /> {writing ? "Updating…" : "Write again with these details"}
+                  </button>
+                </div>
+              </div>
+            </details>
           </div>
         )}
       </FieldGroup>

@@ -151,6 +151,8 @@ export type ApplicationInput = {
   fields: string[];
   /** What the post tells applicants to do (e.g. "Start with the word Model"), one each. */
   instructions: string[];
+  /** Answers the applicant typed for things only they know (e.g. hours per week). */
+  ownAnswers: { field: string; answer: string }[];
 };
 
 const applicationSchema = z.object({
@@ -179,7 +181,7 @@ ${HOUSE_RULES}
 - Open with the greeting (the named person if one is given, otherwise "Dear Hiring Team,"), and close with "Kind regards," and the applicant's name on the next line.
 - Letter length: "short" means about 150-200 words in 3 paragraphs; "standard" means about 250-320 words in 4 paragraphs. Separate paragraphs with a blank line.
 - Tone: "professional" is measured and formal; "warm" is friendly and personal; "direct" is brief and factual.
-- For each form field, write a direct answer in the first person, at most 100 words unless the field asks for more. If answering needs something the profile does not contain (salary expectation, notice period, visa status, a date, a reference), do not guess: write "NEEDS YOUR INPUT:" followed by what is needed.
+- For each form field, write a direct answer in the first person, at most 100 words unless the field asks for more. Answer the question that was asked: if it asks for a number, a production result or a specific experience that the profile does not contain, do not substitute something nearby as if it answered the question. Either say plainly what the applicant has done and that they have no such figure or experience yet, or mark it NEEDS YOUR INPUT. If answering needs something the profile does not contain (salary expectation, notice period, visa status, a date, a reference), do not guess: write "NEEDS YOUR INPUT:" followed by what is needed.
 
 Return one JSON object with exactly these keys:
 - "subject": an email subject line for the application.
@@ -204,6 +206,9 @@ export async function writeApplication(context: string, input: ApplicationInput)
     `When they can start: ${input.availability || "(not given)"}`,
     input.instructions.length
       ? `INSTRUCTIONS THE POST GIVES APPLICANTS (follow each one exactly; if one says how the application must begin, the letter begins that way, before the greeting if necessary)\n${input.instructions.map((x) => `- ${x}`).join("\n")}`
+      : "",
+    input.ownAnswers.length
+      ? `ANSWERS THE APPLICANT GAVE THEMSELVES (facts about them. For each of these fields, write the answer from what they said: tidy the wording, keep every fact and number, add nothing. Use them in the letter too where they fit. Never answer these with NEEDS YOUR INPUT.)\n${input.ownAnswers.map((a) => `- ${a.field}\n  Their answer: ${a.answer}`).join("\n")}`
       : "",
     input.fields.length ? `FORM FIELDS TO ANSWER\n${input.fields.map((f, i) => `${i + 1}. ${f}`).join("\n")}` : "FORM FIELDS TO ANSWER\n(none)",
   ]

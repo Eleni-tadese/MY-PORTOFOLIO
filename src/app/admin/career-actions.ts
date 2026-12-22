@@ -84,12 +84,23 @@ const applicationInput = z.object({
   availability: z.string().trim().max(300),
   fields: z.array(z.string().trim().max(300)).max(20).transform((a) => a.filter(Boolean)),
   instructions: z.array(z.string().trim().max(300)).max(10).transform((a) => a.filter(Boolean)),
+  ownAnswers: z
+    .array(z.object({ field: z.string().trim().max(300), answer: z.string().trim().max(1500) }))
+    .max(20)
+    .transform((a) => a.filter((x) => x.field && x.answer)),
 });
 
-/** Reads the job post and drafts the application's details for the owner to edit. */
-export async function prepareMyApplication(
+/**
+ * One step from a pasted job post to a finished draft: the AI takes the details
+ * from the post (company, role, questions, instructions…), then writes the
+ * application from them. Whatever only the owner can know comes back marked
+ * "NEEDS YOUR INPUT" for her to fill in.
+ */
+export async function startMyApplication(
   jobPost: unknown
-): Promise<{ ok: true; preparation: Preparation } | { ok: false; error: string }> {
+): Promise<
+  { ok: true; preparation: Preparation; application: Application; sources: CareerSources } | { ok: false; error: string }
+> {
   await requireAdmin();
   if (!geminiConfigured()) return { ok: false, error: "AI is not set up: add GEMINI_API_KEY." };
   if (typeof jobPost !== "string" || jobPost.trim().length < 40 || jobPost.length > 20_000) {
@@ -97,10 +108,26 @@ export async function prepareMyApplication(
   }
   try {
     const { content } = await getAdminContent();
-    const { text } = await buildCareerContext(content, await readAiNotes());
-    return { ok: true, preparation: await prepareApplication(text, jobPost) };
+    const { text, sources } = await buildCareerContext(content, await readAiNotes());
+    const preparation = await prepareApplication(text, jobPost);
+    const application = await writeApplication(text, {
+      jobPost,
+      company: preparation.company,
+      role: preparation.role,
+      recipient: preparation.recipient,
+      tone: "professional",
+      length: "standard",
+      emphasise: preparation.emphasise,
+      motivation: preparation.motivation,
+      salary: preparation.salary,
+      availability: preparation.availability,
+      fields: preparation.fields,
+      instructions: preparation.instructions,
+      ownAnswers: [],
+    });
+    return { ok: true, preparation, application, sources };
   } catch (err) {
-    return { ok: false, error: aiProblem(err, "The details could not be drafted. Try again.") };
+    return { ok: false, error: aiProblem(err, "The application could not be written. Try again.") };
   }
 }
 
