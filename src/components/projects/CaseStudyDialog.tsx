@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/track";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
 import type { Project } from "@/content/types";
@@ -30,7 +31,10 @@ export default function CaseStudyDialog({
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (project && !d.open) d.showModal();
+    if (project && !d.open) {
+      d.showModal();
+      track(`/projects/${project.slug}`); // opening a project counts as looking at it
+    }
     if (!project && d.open) d.close();
   }, [project]);
 

@@ -1,10 +1,12 @@
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -146,4 +148,30 @@ export const contactMessages = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("contact_messages_time_idx").on(t.createdAt), index("contact_messages_ip_time_idx").on(t.ip, t.createdAt)]
+);
+
+/** Page-view totals per day. `kind` is "page" (key = path) or "source" (key = the site a visitor came from). */
+export const siteStats = pgTable(
+  "site_stats",
+  {
+    day: date("day").notNull(),
+    kind: text("kind").notNull(),
+    key: text("key").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.kind, t.key] })]
+);
+
+/**
+ * One row per visitor per day, to count visitors. `hash` is a one-way code that
+ * changes daily; no address or name is stored.
+ */
+export const dailyVisitors = pgTable(
+  "daily_visitors",
+  {
+    day: date("day").notNull(),
+    hash: text("hash").notNull(),
+    views: integer("views").notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.hash] })]
 );

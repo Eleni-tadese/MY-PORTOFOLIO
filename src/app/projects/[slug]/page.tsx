@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 import { getSiteContent } from "@/lib/content";
 import Navbar from "@/components/Navbar";
 import Effects from "@/components/Effects";
+import Track from "@/components/Track";
 import Footer from "@/components/Footer";
 import { GithubIcon } from "@/components/icons";
 import Button from "@/components/ui/Button";
@@ -33,6 +34,14 @@ export async function generateMetadata({
   return {
     title: `${project.title} case study — ${profile.name}`,
     description: project.summary,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      type: "article",
+      title: project.title,
+      description: project.subtitle || project.summary,
+      url: `/projects/${project.slug}`,
+      siteName: profile.name,
+    },
   };
 }
 
@@ -111,6 +120,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
         <div className="texture-marks absolute inset-0" />
       </div>
       <Effects />
+      <Track />
       <Navbar brand={profile.name.split(" ")[0]} photo={profile.photo} base="/" current="work" />
 
       <main id="main" className="relative px-5 pb-20 pt-32 sm:px-8 md:pt-40">

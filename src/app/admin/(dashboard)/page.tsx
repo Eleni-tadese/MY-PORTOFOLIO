@@ -20,6 +20,8 @@ import { isCloudinaryConfigured } from "@/lib/cloudinary";
 import { geminiConfigured } from "@/lib/gemini";
 import { getAdminContent } from "../data";
 import { countUnreadMessages } from "../message-actions";
+import { getVisitorStats } from "@/lib/stats";
+import VisitorsPanel from "@/components/admin/VisitorsPanel";
 import PageHeader from "./PageHeader";
 
 type Card = { href: string; title: string; detail: string; icon: LucideIcon; badge?: string };
@@ -59,7 +61,9 @@ function Cards({ title, cards }: { title: string; cards: Card[] }) {
 }
 
 export default async function AdminHome() {
-  const [{ content, problem }, unread] = await Promise.all([getAdminContent(), countUnreadMessages()]);
+  const [{ content, problem }, unread, stats] = await Promise.all([getAdminContent(), countUnreadMessages(), getVisitorStats()]);
+  const pageNames: Record<string, string> = { "/": "Homepage" };
+  for (const p of content.projects) pageNames[`/projects/${p.slug}`] = p.title;
   const featured = content.projects.filter((p) => p.featured).length;
   const skills = content.skillGroups.reduce((n, g) => n + g.items.length, 0);
 
@@ -113,6 +117,14 @@ export default async function AdminHome() {
           </li>
         ))}
       </ul>
+
+      <section className="mb-10">
+        <h2 className="eyebrow mb-3 flex items-center gap-3 text-muted">
+          <span aria-hidden className="h-2 w-2 rotate-45 bg-lime" />
+          Visitors
+        </h2>
+        <VisitorsPanel stats={stats} pageNames={pageNames} />
+      </section>
 
       <Cards title="Inbox and AI tools" cards={tools} />
       <Cards title="Site content" cards={site} />

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { siteUrl } from "@/lib/site-url";
 
 const display = Outfit({
   variable: "--font-outfit",
@@ -18,10 +19,12 @@ const body = Plus_Jakarta_Sans({
 // Dark is the default. The same choice applies to the public site and the admin.
 const themeScript = `try{var d=document.documentElement,a=localStorage.getItem("accent");if(localStorage.getItem("theme")==="light")d.dataset.theme="light";if(a&&a!=="lime")d.dataset.accent=a}catch(e){}`;
 
+// Titles and descriptions come from each page; this sets where share pictures are served from.
 export const metadata: Metadata = {
-  title: "Eleni Tadese — Full-Stack Developer",
-  description:
-    "Eleni Tadese is a full-stack developer and 4th-year Computer Science & Engineering student at ASTU, building AI-powered and full-stack web applications.",
+  metadataBase: new URL(siteUrl()),
+  title: "Portfolio",
+  openGraph: { type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
