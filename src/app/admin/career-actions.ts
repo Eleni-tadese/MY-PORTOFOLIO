@@ -83,6 +83,7 @@ const applicationInput = z.object({
   salary: z.string().trim().max(300),
   availability: z.string().trim().max(300),
   fields: z.array(z.string().trim().max(300)).max(20).transform((a) => a.filter(Boolean)),
+  instructions: z.array(z.string().trim().max(300)).max(10).transform((a) => a.filter(Boolean)),
 });
 
 /** Reads the job post and drafts the application's details for the owner to edit. */

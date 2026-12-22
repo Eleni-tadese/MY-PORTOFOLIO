@@ -91,6 +91,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
     salary: "",
     availability: "",
     fields: "",
+    instructions: "",
   });
   const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
   const [result, setResult] = useState<{ application: Application; sources: CareerSources } | null>(null);
@@ -122,6 +123,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
         salary: d.salary,
         availability: d.availability,
         fields: d.fields.join("\n"),
+        instructions: d.instructions.join("\n"),
       }));
       setPrepared(true);
     });
@@ -129,7 +131,11 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
   const write = () =>
     startWriting(async () => {
       setError("");
-      const r = await writeMyApplication({ ...form, fields: form.fields.split("\n") });
+      const r = await writeMyApplication({
+        ...form,
+        fields: form.fields.split("\n"),
+        instructions: form.instructions.split("\n"),
+      });
       if (r.ok) {
         setResult({ application: r.application, sources: r.sources });
         setLetter(r.application.letter);
@@ -326,6 +332,14 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
             onChange={(availability) => set({ availability })}
           />
         </div>
+        <TextArea
+          label="Instructions in the post"
+          hint="What the post tells applicants to do, one per line. The letter follows these exactly."
+          rows={2}
+          placeholder={"e.g. Start your proposal with the word Model\nKeep it under 200 words"}
+          value={form.instructions}
+          onChange={(instructions) => set({ instructions })}
+        />
         <TextArea
           label="Fields the application asks for"
           hint="One question or field per line, copied from the form."
