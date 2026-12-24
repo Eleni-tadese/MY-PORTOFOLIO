@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import type { LucideIcon } from "lucide-react";
 
 /** Controlled form fields for the admin, styled with the site tokens. */
 
@@ -22,7 +23,7 @@ function Wrapper({
       <label htmlFor={id} className="text-sm font-medium text-fg">
         {label}
       </label>
-      {hint && <p className="mt-0.5 text-xs text-subtle">{hint}</p>}
+      {hint && <p className="mt-0.5 text-[13px] leading-snug text-muted">{hint}</p>}
       {children}
       {error && (
         <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs text-danger">
@@ -136,18 +137,36 @@ export function Checkbox({
 export function FieldGroup({
   title,
   description,
+  icon: Icon,
+  step,
   children,
 }: {
   title: string;
   description?: string;
+  /** Shown in the box at the start of the header. */
+  icon?: LucideIcon;
+  /** A step number shown instead of an icon, for pages that are done in order. */
+  step?: number;
   children: React.ReactNode;
 }) {
   return (
-    <fieldset className="border border-border bg-surface p-5 sm:p-7">
+    <fieldset className="min-w-0 border border-border-strong bg-surface">
       <legend className="sr-only">{title}</legend>
-      <h2 className="display text-xl">{title}</h2>
-      {description && <p className="mt-1 text-sm text-subtle">{description}</p>}
-      <div className="mt-5 grid gap-5">{children}</div>
+      {/* Header band, so each section clearly starts somewhere. */}
+      <div className="flex items-start gap-4 border-b border-border bg-surface-2 px-5 py-4 sm:px-7">
+        {step !== undefined || Icon ? (
+          <span className="grid h-9 w-9 shrink-0 place-items-center border border-lime/60 text-sm font-semibold text-lime" aria-hidden>
+            {step !== undefined ? String(step).padStart(2, "0") : Icon && <Icon size={17} strokeWidth={1.6} />}
+          </span>
+        ) : (
+          <span aria-hidden className="mt-2.5 h-2 w-2 shrink-0 rotate-45 bg-lime" />
+        )}
+        <div className="min-w-0">
+          <h2 className="display text-xl">{title}</h2>
+          {description && <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>}
+        </div>
+      </div>
+      <div className="grid gap-5 p-5 sm:p-7">{children}</div>
     </fieldset>
   );
 }

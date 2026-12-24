@@ -61,6 +61,8 @@ html[data-theme="light"] {
   --color-subtle: #62615e;
   /* Lime is unreadable on white, so the accent deepens to an olive-lime. */
   --color-lime: #4a5c00;
+  /* The dark-mode red is too pale to read on cream. */
+  --color-danger: #a5221b;
 
   --dot: rgb(9 9 9 / 0.18);
   --grain-opacity: 0.12;
