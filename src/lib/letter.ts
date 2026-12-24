@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GeminiError, generateJson } from "./gemini";
+import { type GeminiImage, GeminiError, generateJson } from "./gemini";
 
 /**
  * Writing helpers for the owner's job search, on the Gemini free tier: a
@@ -164,7 +164,7 @@ const applicationSchema = z.object({
       a
         .map((x) => ({ field: x.field.trim().slice(0, 300), answer: x.answer.trim().slice(0, 1500) }))
         .filter((x) => x.field && x.answer)
-        .slice(0, 20)
+        .slice(0, 30)
     )
     .default([]),
   matched: list(8, 200).default([]),
@@ -289,4 +289,24 @@ export async function coachForPost(context: string, jobPost: string): Promise<Co
   if (!parsed.success) return reject("job-post coaching", parsed.error);
   if (!parsed.data.modelLetter && !parsed.data.learn.length) throw new GeminiError("Gemini returned nothing useful this time. Try again.");
   return parsed.data;
+}
+
+/* ------------------------------ Screenshots ------------------------------ */
+
+export type ScreenshotText = { text: string; fields: string[] };
+
+const screenshotSchema = z.object({ text: cut(12_000).default(""), fields: list(30, 300).default([]) });
+
+const SCREENSHOT_SYSTEM = `You read a screenshot of a job post or of a job application form and copy out what it says. You do not summarise, judge or add anything.
+
+Return one JSON object:
+- "text": the text of the job post in the picture, copied faithfully in reading order. Keep headings, bullet lists and paragraphs (use line breaks and "- " for bullets). Leave out site navigation, cookie banners, ads, chat widgets and footers. Empty string if the picture shows only a form.
+- "fields": every question or input the applicant has to fill in or choose on the form in the picture, one string each, in the order shown, using the form's own wording (e.g. "Which track are you considering?", "University", "Graduation Year"). When the form shows the choices for a field, add them in brackets: "Track (choices: Web, Data, AI)". Add " (required)" when the form marks the field as required. Leave out buttons, search boxes and login fields. Empty array if the picture shows no form.
+
+Copy only what is visible. If part of the picture cannot be read, leave it out; never guess the missing words.`;
+
+/** Turns a screenshot into the job post's text and the form's fields. */
+export async function readScreenshot(image: GeminiImage): Promise<ScreenshotText> {
+  const parsed = screenshotSchema.safeParse(await generateJson(SCREENSHOT_SYSTEM, "Copy out this screenshot.", [image]));
+  return parsed.success ? parsed.data : reject("screenshot", parsed.error);
 }

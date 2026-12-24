@@ -32,8 +32,11 @@ type GenerateResponse = {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** A picture sent along with the text (base64, without the "data:" prefix). */
+export type GeminiImage = { mime: string; data: string };
+
 /** One request to one model. Returns the HTTP response, or null if it timed out. */
-async function call(model: string, key: string, system: string, user: string, timeoutMs: number) {
+async function call(model: string, key: string, system: string, user: string, timeoutMs: number, images: GeminiImage[] = []) {
   try {
     return await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
@@ -42,7 +45,12 @@ async function call(model: string, key: string, system: string, user: string, ti
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
-          contents: [{ role: "user", parts: [{ text: user }] }],
+          contents: [
+            {
+              role: "user",
+              parts: [...images.map((i) => ({ inlineData: { mimeType: i.mime, data: i.data } })), { text: user }],
+            },
+          ],
           generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
         }),
         cache: "no-store",
@@ -55,7 +63,7 @@ async function call(model: string, key: string, system: string, user: string, ti
 }
 
 /** Ask for a JSON object. The caller validates the shape. */
-export async function generateJson(system: string, user: string): Promise<unknown> {
+export async function generateJson(system: string, user: string, images: GeminiImage[] = []): Promise<unknown> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new GeminiError("GEMINI_API_KEY is not set.");
   const first = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
@@ -71,7 +79,7 @@ export async function generateJson(system: string, user: string): Promise<unknow
     for (let attempt = 0; attempt < 2; attempt++) {
       const left = deadline - Date.now();
       if (left < 4_000) break outer;
-      res = await call(model, key, system, user, Math.min(left, 25_000));
+      res = await call(model, key, system, user, Math.min(left, 25_000), images);
       if (res?.ok) break outer;
       if (!res) {
         lastProblem = "timeout";

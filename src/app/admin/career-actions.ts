@@ -12,12 +12,14 @@ import { GeminiError, geminiConfigured } from "@/lib/gemini";
 import {
   coachForPost,
   prepareApplication,
+  readScreenshot,
   summariseProfile,
   writeApplication,
   type Application,
   type Coaching,
   type Preparation,
   type ProfileSummary,
+  type ScreenshotText,
 } from "@/lib/letter";
 import { getAdminContent } from "./data";
 
@@ -84,11 +86,11 @@ const applicationInput = z.object({
   motivation: z.string().trim().max(700),
   salary: z.string().trim().max(300),
   availability: z.string().trim().max(300),
-  fields: z.array(z.string().trim().max(300)).max(20).transform((a) => a.filter(Boolean)),
+  fields: z.array(z.string().trim().max(300)).max(60).transform((a) => a.filter(Boolean).slice(0, 30)),
   instructions: z.array(z.string().trim().max(300)).max(10).transform((a) => a.filter(Boolean)),
   ownAnswers: z
     .array(z.object({ field: z.string().trim().max(300), answer: z.string().trim().max(1500) }))
-    .max(20)
+    .max(30)
     .transform((a) => a.filter((x) => x.field && x.answer)),
 });
 
@@ -116,10 +118,10 @@ export async function startMyApplication(
     const prepared = await prepareApplication(text, jobPost);
     // The form's own questions come first; ones the post also asks are not repeated.
     const typed = Array.isArray(formQuestions)
-      ? formQuestions.filter((q): q is string => typeof q === "string").map((q) => q.trim().slice(0, 300)).filter(Boolean).slice(0, 20)
+      ? formQuestions.filter((q): q is string => typeof q === "string").map((q) => q.trim().slice(0, 300)).filter(Boolean).slice(0, 30)
       : [];
     const seen = new Set(typed.map((q) => q.toLowerCase()));
-    const preparation = { ...prepared, fields: [...typed, ...prepared.fields.filter((q) => !seen.has(q.toLowerCase()))].slice(0, 20) };
+    const preparation = { ...prepared, fields: [...typed, ...prepared.fields.filter((q) => !seen.has(q.toLowerCase()))].slice(0, 30) };
     const application = await writeApplication(text, {
       jobPost,
       company: preparation.company,
@@ -176,5 +178,40 @@ export async function coachMyApplication(
     return { ok: true, coaching: await coachForPost(text, jobPost) };
   } catch (err) {
     return { ok: false, error: aiProblem(err, "The coaching could not be written. Try again.") };
+  }
+}
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+/** About 2.2 MB of picture once decoded; the page shrinks screenshots well below this before sending. */
+const IMAGE_MAX_BASE64 = 3_000_000;
+
+/**
+ * Reads one screenshot of a job post or application form and returns its text
+ * and the form's fields, for the owner to check before the application is
+ * written. The picture goes to Gemini and is not stored.
+ */
+export async function readMyScreenshot(
+  input: unknown
+): Promise<({ ok: true } & ScreenshotText) | { ok: false; error: string }> {
+  await requireAdmin();
+  if (!geminiConfigured()) return { ok: false, error: "AI is not set up: add GEMINI_API_KEY." };
+  const image = input as { mime?: unknown; data?: unknown } | null;
+  if (
+    !image ||
+    typeof image.mime !== "string" ||
+    !IMAGE_TYPES.includes(image.mime) ||
+    typeof image.data !== "string" ||
+    image.data.length < 100 ||
+    image.data.length > IMAGE_MAX_BASE64 ||
+    !/^[A-Za-z0-9+/]+=*$/.test(image.data)
+  ) {
+    return { ok: false, error: "That picture could not be used. Use a PNG or JPEG screenshot." };
+  }
+  try {
+    const read = await readScreenshot({ mime: image.mime, data: image.data });
+    if (!read.text && read.fields.length === 0) return { ok: false, error: "No job post or form could be read in that picture." };
+    return { ok: true, ...read };
+  } catch (err) {
+    return { ok: false, error: aiProblem(err, "The picture could not be read. Try again.") };
   }
 }

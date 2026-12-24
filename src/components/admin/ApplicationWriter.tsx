@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import {
   Check,
   CircleAlert,
@@ -8,6 +8,7 @@ import {
   FileText,
   GraduationCap,
   Hash,
+  ImagePlus,
   Lightbulb,
   ListChecks,
   Mail,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import {
   coachMyApplication,
+  readMyScreenshot,
   saveNotes,
   startMyApplication,
   summariseMyProfile,
@@ -34,6 +36,8 @@ import { FieldGroup, TextArea, TextField } from "./fields";
 import { Block, IconList, Tabs, type TabItem } from "./ui";
 
 type Tab = "apply" | "summary" | "notes";
+
+const lines = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
 const pill =
   "inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40";
@@ -61,6 +65,29 @@ function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) 
       {done ? "Copied" : label}
     </button>
   );
+}
+
+/**
+ * Shrinks a screenshot in the browser to a JPEG small enough to send (at most
+ * 1500 px wide and 7000 px tall), so a tall full-page capture still fits.
+ */
+async function shrink(file: File): Promise<{ mime: string; data: string }> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1500 / bitmap.width, 7000 / bitmap.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("no canvas");
+  ctx.fillStyle = "#fff"; // transparent PNGs would otherwise turn black as JPEG
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  for (const quality of [0.85, 0.7, 0.5]) {
+    const data = canvas.toDataURL("image/jpeg", quality).split(",")[1] ?? "";
+    if (data.length < 2_800_000) return { mime: "image/jpeg", data };
+  }
+  throw new Error("too large");
 }
 
 /** One line saying which sources the AI could read this time. */
@@ -132,6 +159,50 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
   /** What the owner typed for things only she knows, by field. */
   const [own, setOwn] = useState<Record<string, string>>({});
 
+  /* ---- Screenshots of the post or the form ---- */
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
+  const [imageNote, setImageNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [dragging, setDragging] = useState(false);
+
+  /** Reads up to four pictures, one after another, adding the text to the post and the fields to the questions. */
+  const readImages = async (files: File[]) => {
+    const images = files.filter((f) => f.type.startsWith("image/")).slice(0, 4);
+    if (images.length === 0 || reading) return;
+    setReading(true);
+    setImageNote(null);
+    let chars = 0;
+    let fieldCount = 0;
+    let problem = "";
+    for (const file of images) {
+      try {
+        const r = await readMyScreenshot(await shrink(file));
+        if (!r.ok) {
+          problem = r.error;
+          continue;
+        }
+        chars += r.text.length;
+        setForm((f) => {
+          const have = new Set(f.fields.split("\n").map((q) => q.trim().toLowerCase()).filter(Boolean));
+          const fresh = r.fields.filter((q) => !have.has(q.toLowerCase()));
+          fieldCount += fresh.length;
+          return {
+            ...f,
+            jobPost: r.text ? [f.jobPost.trim(), r.text].filter(Boolean).join("\n\n") : f.jobPost,
+            fields: [f.fields.trim(), ...fresh].filter(Boolean).join("\n"),
+          };
+        });
+      } catch {
+        problem = "That picture could not be opened. Use a PNG or JPEG screenshot.";
+      }
+    }
+    setReading(false);
+    if (chars || fieldCount) {
+      const parts = [chars ? "the post text" : "", fieldCount ? `${fieldCount} form field${fieldCount === 1 ? "" : "s"}` : ""].filter(Boolean);
+      setImageNote({ ok: true, text: `Added ${parts.join(" and ")} from ${images.length === 1 ? "the picture" : `${images.length} pictures`}. Check it below, then write.${problem ? ` One picture failed: ${problem}` : ""}` });
+    } else setImageNote({ ok: false, text: problem || "Nothing could be read from that picture." });
+  };
+
   const isNeeded = (answer: string) => /^NEEDS YOUR INPUT/i.test(answer.trim());
   /** Fields the AI could not answer, plus any she has already answered herself. */
   const needed = result ? result.application.answers.filter((a) => isNeeded(a.answer) || own[a.field] !== undefined) : [];
@@ -148,7 +219,7 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
     startWriting(async () => {
       setError("");
       if (form.jobPost !== readPost) {
-        const r = await startMyApplication(form.jobPost, form.fields.split("\n"));
+        const r = await startMyApplication(form.jobPost, lines(form.fields));
         if (!r.ok) {
           setError(r.error);
           return;
@@ -175,8 +246,8 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
       }
       const r = await writeMyApplication({
         ...form,
-        fields: form.fields.split("\n"),
-        instructions: form.instructions.split("\n"),
+        fields: lines(form.fields),
+        instructions: lines(form.instructions),
         ownAnswers: Object.entries(own).map(([field, answer]) => ({ field, answer })),
       });
       if (r.ok) show(r.application, r.sources);
@@ -327,6 +398,60 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
           title="Paste the job post"
           description="The AI takes everything it can from the post and your profile, then asks you only for what it cannot know. The post and your profile are sent to Google's Gemini; nothing is saved here."
         >
+          {/* Pasting or dropping a picture anywhere in this step reads it. */}
+          <div
+            className="grid gap-5"
+            onPaste={(e) => {
+              const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith("image/"));
+              if (files.length) {
+                e.preventDefault();
+                void readImages(files);
+              }
+            }}
+          >
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              void readImages(Array.from(e.dataTransfer.files));
+            }}
+            className={`flex flex-wrap items-center gap-4 border border-dashed px-4 py-3.5 transition-colors ${dragging ? "border-lime bg-surface-2" : "border-border-strong bg-bg"}`}
+          >
+            <span className="grid h-9 w-9 shrink-0 place-items-center border border-border-strong text-lime" aria-hidden>
+              <ImagePlus size={17} strokeWidth={1.6} />
+            </span>
+            <p className="min-w-0 flex-1 text-sm text-fg">
+              Have a screenshot instead?
+              <span className="block text-[13px] text-muted">
+                Paste it here (Ctrl+V), drop it, or choose a file. Works for a picture of the post or of the form&apos;s fields; up to 4 at a time.
+              </span>
+            </p>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              multiple
+              className="sr-only"
+              tabIndex={-1}
+              onChange={(e) => {
+                void readImages(Array.from(e.target.files ?? []));
+                e.target.value = "";
+              }}
+            />
+            <button type="button" onClick={() => fileInput.current?.click()} disabled={reading || !aiEnabled} className={quiet}>
+              <ImagePlus size={15} aria-hidden /> {reading ? "Reading the picture…" : "Choose pictures"}
+            </button>
+            {imageNote && (
+              <p role="status" className={`w-full text-[13px] ${imageNote.ok ? "text-lime" : "text-danger"}`}>
+                {imageNote.text}
+              </p>
+            )}
+          </div>
           <TextArea
             label="Job post"
             hint="Copy the whole post: title, company, responsibilities, requirements and any questions it asks."
@@ -336,13 +461,14 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
             onChange={(jobPost) => set({ jobPost })}
           />
           <TextArea
-            label="Questions on the application form (optional)"
-            hint="If the form asks its own questions, copy them here, one per line. Each gets its own answer to paste back into the form."
-            rows={3}
+            label="Fields and questions on the application form (optional)"
+            hint="Every field the form asks for, one per line, including short ones like University or Graduation Year. Each gets its own answer to paste back into the form."
+            rows={5}
             placeholder={"e.g. Why would you be a good fit for this position?\nCan you list a few related projects you've worked on in the past?"}
             value={form.fields}
             onChange={(fields) => set({ fields })}
           />
+          </div>
           <div className="grid gap-px border border-border-strong bg-border sm:grid-cols-2">
             <div className="flex flex-col items-start gap-3 bg-bg p-4">
               <button type="button" onClick={write} disabled={writing || !aiEnabled || form.jobPost.trim().length < 40} className={primary}>
@@ -430,21 +556,39 @@ export default function ApplicationWriter({ initialNotes, aiEnabled }: { initial
                 <TextArea label="Letter text" hint="Edit it here before copying." rows={16} value={letter} onChange={setLetter} />
               </Block>
 
-              {answered.length > 0 && (
-                <Block title="Answers for the form" icon={ListChecks} hint="One answer per question, ready to paste into the form.">
+              {result.application.answers.length > 0 && (
+                <Block
+                  title={`Every field on the form (${answered.length} of ${result.application.answers.length} answered)`}
+                  icon={ListChecks}
+                  hint="In the form's own order, ready to paste. Fields marked “Needs your answer” are the ones in the box above."
+                  action={
+                    answered.length > 1 ? (
+                      <CopyButton text={answered.map((a) => `${a.field}\n${a.answer}`).join("\n\n")} label="Copy all answers" />
+                    ) : undefined
+                  }
+                >
                   <ul className="space-y-3">
-                    {answered.map((a, i) => (
-                      <li key={a.field} className="border border-border">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-3.5 py-2.5">
-                          <p className="flex min-w-0 items-baseline gap-3 text-sm font-semibold">
-                            <span className="text-xs tabular-nums text-lime">{String(i + 1).padStart(2, "0")}</span>
-                            {a.field}
+                    {result.application.answers.map((a, i) => {
+                      const waiting = isNeeded(a.answer);
+                      return (
+                        <li key={a.field} className={`border ${waiting ? "border-lime/60" : "border-border"}`}>
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-3.5 py-2.5">
+                            <p className="flex min-w-0 items-baseline gap-3 text-sm font-semibold">
+                              <span className="text-xs tabular-nums text-lime">{String(i + 1).padStart(2, "0")}</span>
+                              {a.field}
+                            </p>
+                            {waiting ? (
+                              <span className="border border-lime/60 px-2 py-0.5 text-xs font-medium text-lime">Needs your answer</span>
+                            ) : (
+                              <CopyButton text={a.answer} />
+                            )}
+                          </div>
+                          <p className={`whitespace-pre-wrap px-3.5 py-3 text-sm leading-relaxed ${waiting ? "text-muted" : "text-fg"}`}>
+                            {waiting ? "The AI cannot know this. Type it in “Only you can answer” above and press “Update the application”." : a.answer}
                           </p>
-                          <CopyButton text={a.answer} />
-                        </div>
-                        <p className="whitespace-pre-wrap px-3.5 py-3 text-sm leading-relaxed text-fg">{a.answer}</p>
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </Block>
               )}
