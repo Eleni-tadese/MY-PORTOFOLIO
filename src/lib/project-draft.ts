@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GeminiError, generateJson } from "./gemini";
-import { listCode, parseRepo, readFiles, type CodeFile, type RepoDetails } from "./github";
+import { parseRepo, readFiles, type CodeFile, type RepoDetails } from "./github";
 
 /**
  * Drafts the written parts of a project entry from a GitHub repository, using
@@ -147,7 +147,7 @@ export async function draftFromRepo(
   username: string | null
 ): Promise<{ draft: ProjectDraft; notes: string[]; read: { files: string[]; of: number; chosenByAi: boolean } }> {
   const ref = parseRepo(d.summary.fullName);
-  const files = ref ? await listCode(ref, d.summary.defaultBranch) : [];
+  const files = d.codeFiles; // from the file tree the import already fetched
   const choice = files.length ? await chooseFiles(d, files) : { paths: [], byAi: false };
 
   // Read the chosen files, stopping once the overall budget is used.

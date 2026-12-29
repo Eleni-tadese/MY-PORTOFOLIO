@@ -35,8 +35,11 @@ export default function GithubImport({
   initialUrl: string;
   aiEnabled: boolean;
   isNew: boolean;
-  /** `overwrite` false = only fill fields that are still empty. */
-  onApply: (fields: ImportFields, overwrite: boolean) => void;
+  /**
+   * `overwrite` false = only fill fields that are still empty. Returns notes
+   * about filled fields that were left alone although the fill differed.
+   */
+  onApply: (fields: ImportFields, overwrite: boolean) => string[];
 }) {
   const [url, setUrl] = useState(initialUrl);
   const [useAi, setUseAi] = useState(aiEnabled);
@@ -70,8 +73,8 @@ export default function GithubImport({
   const run = () =>
     startTransition(async () => {
       const r = await importFromGithub({ url, useAi: aiEnabled && useAi });
-      setResult(r);
-      if (r.ok) onApply(r.fields, overwrite);
+      // Fields that kept their own value are named in the notes, never changed silently.
+      setResult(r.ok ? { ...r, notes: [...onApply(r.fields, overwrite), ...r.notes] } : r);
     });
 
   return (

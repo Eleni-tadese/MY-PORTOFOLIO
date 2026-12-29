@@ -12,6 +12,7 @@ import Chip from "@/components/ui/Chip";
 import Metrics from "@/components/ui/Metrics";
 import ProjectLinks from "@/components/ui/ProjectLinks";
 import { Checkbox, FieldGroup, LinesField, TextArea, TextField } from "../fields";
+import { keptNotes } from "@/lib/import-kept";
 import GithubImport from "../GithubImport";
 import Preview from "../Preview";
 import ScreenshotCapture from "../ScreenshotCapture";
@@ -120,7 +121,24 @@ export default function ProjectEditor({
   };
 
   /** Put what was read from GitHub into the form (still unsaved). */
-  const applyImport = (f: ImportFields, overwrite: boolean) =>
+  const applyImport = (f: ImportFields, overwrite: boolean) => {
+    // With "replace" off, filled fields are kept: report the ones the fill would have changed.
+    const kept = overwrite
+      ? []
+      : keptNotes([
+          { label: "Title", current: draft.title, next: f.title },
+          { label: "Subtitle", current: draft.subtitle, next: f.subtitle },
+          { label: "Label", current: draft.tag, next: f.tag },
+          { label: "Description", current: draft.summary, next: f.summary },
+          { label: "Outcome numbers", current: draft.metrics, next: f.metrics },
+          { label: "Tech tags", current: draft.stack, next: f.stack },
+          { label: "Live link", current: draft.live, next: f.live },
+          { label: "GitHub link", current: draft.code, next: f.code },
+          { label: "My role", current: draft.role, next: f.role },
+          { label: "What I built (highlights)", current: draft.highlights, next: f.highlights },
+          { label: "The problem", current: draft.caseStudy.problem, next: f.problem },
+          { label: "The approach", current: draft.caseStudy.approach, next: f.approach },
+        ]);
     setDraft((d) => {
       const pick = (cur: string, next: string) => (next && (overwrite || !cur.trim()) ? next : cur);
       const pickList = (cur: string[], next: string[]) => (next.length && (overwrite || clean(cur).length === 0) ? next : cur);
@@ -145,6 +163,8 @@ export default function ProjectEditor({
         },
       };
     });
+    return kept;
+  };
 
   const onSave = () =>
     save((r) => {

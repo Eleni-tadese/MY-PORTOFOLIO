@@ -4,6 +4,8 @@
  * (60 → 5,000 requests) and allows private repositories. Server-side only.
  */
 
+import { SKIP_PATH, languagesFromTree, type TreeEntry } from "./repo-languages";
+
 const API = "https://api.github.com";
 
 /** An error whose message is safe and useful to show in the admin. */
@@ -238,12 +240,28 @@ function depsIn(file: string, body: string): string[] {
   return [...found];
 }
 
-type Tree = { tree: { path: string; type: string }[]; truncated?: boolean };
+/** A repository's whole file tree; `truncated` means GitHub cut it short (very large repositories). */
+export type RepoTree = { entries: TreeEntry[]; truncated: boolean };
 
-async function scanFiles(ref: RepoRef, branch: string, maxManifests: number) {
+/**
+ * One request for every file of a branch. Null when the tree cannot be read
+ * (empty repository, or the request failed). Fetched once per fill and shared
+ * by the language count, the stack scan and the list of source files.
+ */
+export async function fetchTree(ref: RepoRef, branch: string): Promise<RepoTree | null> {
+  try {
+    const tree = await json<{ tree: TreeEntry[]; truncated?: boolean }>(
+      `/repos/${ref.owner}/${ref.repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`
+    );
+    return tree ? { entries: tree.tree ?? [], truncated: Boolean(tree.truncated) } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function scanFiles(ref: RepoRef, tree: RepoTree | null, maxManifests: number) {
   const base = `/repos/${ref.owner}/${ref.repo}`;
-  const tree = await json<Tree>(`${base}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
-  const paths = (tree?.tree ?? []).filter((t) => t.type === "blob").map((t) => t.path);
+  const paths = (tree?.entries ?? []).filter((t) => t.type === "blob").map((t) => t.path);
   const usable = paths.filter((p) => !/(^|\/)(node_modules|vendor|dist|build|\.venv|venv)\//.test(p));
 
   const manifests = usable
@@ -270,16 +288,10 @@ export type CodeFile = { path: string; size: number };
 
 /** File types worth reading to understand a project (no assets, lockfiles or build output). */
 const CODE_FILE = /\.(tsx?|jsx?|mjs|cjs|py|go|java|kt|rs|php|rb|cs|dart|swift|sql|prisma|graphql|ya?ml|toml)$|(^|\/)(Dockerfile|Makefile|package\.json|requirements\.txt)$/i;
-const SKIP_PATH = /(^|\/)(node_modules|vendor|dist|build|out|coverage|\.next|\.venv|venv|__pycache__|migrations|\.git|public|static|assets)\/|\.(min|bundle|d)\.[jt]s$|(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|poetry\.lock)$/i;
 
-type SizedTree = { tree: { path: string; type: string; size?: number }[]; truncated?: boolean };
-
-/** Every readable source file in the repository, with its size in bytes. */
-export async function listCode(ref: RepoRef, branch: string): Promise<CodeFile[]> {
-  const tree = await json<SizedTree>(
-    `/repos/${ref.owner}/${ref.repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`
-  );
-  return (tree?.tree ?? [])
+/** Every readable source file in a tree, with its size in bytes. */
+export function listCode(tree: RepoTree | null): CodeFile[] {
+  return (tree?.entries ?? [])
     .filter((t) => t.type === "blob" && CODE_FILE.test(t.path) && !SKIP_PATH.test(t.path) && (t.size ?? 0) > 0 && (t.size ?? 0) < 200_000)
     .map((t) => ({ path: t.path, size: t.size ?? 0 }));
 }
@@ -309,6 +321,8 @@ export type RepoDetails = {
   /** Languages, frameworks and tools detected from the code. */
   stack: string[];
   topLevel: string[];
+  /** Readable source files, from the same file tree the languages were counted from. */
+  codeFiles: CodeFile[];
   readme: string;
   /** Commits by the portfolio owner: count (capped at 100) and first lines. */
   myCommits: { count: number; capped: boolean; messages: string[] };
@@ -325,10 +339,12 @@ export async function inspectRepo(ref: RepoRef, username: string | null): Promis
     );
   }
 
-  const [langs, readme, files, commits, contributors] = await Promise.all([
-    json<Record<string, number>>(`${base}/languages`),
+  // The file tree is fetched once and used for the languages, the stack and the source-file list.
+  const treeRequest = fetchTree(ref, repo.default_branch);
+  const [tree, readme, files, commits, contributors] = await Promise.all([
+    treeRequest,
     text(`${base}/readme`),
-    scanFiles(ref, repo.default_branch, 5),
+    treeRequest.then((t) => scanFiles(ref, t, 5)),
     username
       ? json<{ commit: { message: string } }[]>(
           `${base}/commits?author=${encodeURIComponent(username)}&per_page=100`
@@ -337,10 +353,18 @@ export async function inspectRepo(ref: RepoRef, username: string | null): Promis
     json<unknown[]>(`${base}/contributors?per_page=100`),
   ]);
 
-  const total = Object.values(langs ?? {}).reduce((a, b) => a + b, 0) || 1;
-  const languages = Object.entries(langs ?? {})
-    .map(([name, bytes]) => ({ name, percent: Math.round((bytes / total) * 100) }))
-    .sort((a, b) => b.percent - a.percent);
+  // Languages are counted from the file tree, which is current straight after a
+  // push. GitHub's own /languages figure lags behind (it kept listing Python
+  // after the Python files were deleted), so it is only the fallback for when
+  // the tree could not be read or GitHub cut it short.
+  let languages = tree && !tree.truncated ? languagesFromTree(tree.entries) : null;
+  if (!languages) {
+    const langs = await json<Record<string, number>>(`${base}/languages`);
+    const total = Object.values(langs ?? {}).reduce((a, b) => a + b, 0) || 1;
+    languages = Object.entries(langs ?? {})
+      .map(([name, bytes]) => ({ name, percent: Math.round((bytes / total) * 100) }))
+      .sort((a, b) => b.percent - a.percent);
+  }
 
   // Languages first (5%+ of the code), then frameworks and tools.
   const main = languages.filter((l) => l.percent >= 5 && LANGUAGES[l.name]).map((l) => LANGUAGES[l.name]);
@@ -363,6 +387,7 @@ export async function inspectRepo(ref: RepoRef, username: string | null): Promis
     languages,
     stack,
     topLevel: files.topLevel,
+    codeFiles: listCode(tree),
     readme: readme ?? "",
     myCommits: { count: commits?.length ?? 0, capped: (commits?.length ?? 0) >= 100, messages: messages.slice(0, 40) },
     contributors: contributors?.length ?? 0,
@@ -373,7 +398,7 @@ export async function inspectRepo(ref: RepoRef, username: string | null): Promis
 export async function detectStack(repo: RepoSummary): Promise<string[]> {
   const ref = parseRepo(repo.fullName);
   if (!ref) return [];
-  const files = await scanFiles(ref, repo.defaultBranch, 2);
+  const files = await scanFiles(ref, await fetchTree(ref, repo.defaultBranch), 2);
   const lang = repo.language && LANGUAGES[repo.language] ? [LANGUAGES[repo.language]] : [];
   return [...new Set([...lang, ...files.stack])];
 }
